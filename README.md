@@ -44,6 +44,10 @@ The OpenAPI JSON is generated from the FastAPI-based `apiserver` in the main Lum
 make provider
 ```
 
+It sets `terraform.version` in `.speakeasy/gen.yaml` to the next patch after the latest `v1.*` tag,
+such as `1.0.1` after `v1.0.0`, since that's the version the next tag will carry. For a minor
+or major release, pass it: `make provider VERSION=1.1.0`.
+
 This command:
 
 * Runs Speakeasy using `.speakeasy/workflow.yaml`
@@ -145,7 +149,7 @@ Configuration precedence:
 
 Releases are currently performed manually.
 
-1. Create a new Git tag
+1. Create a Git tag for the version `make provider` set in `.speakeasy/gen.yaml`, such as `v1.0.1`
 2. Push the tag to GitHub
 
 This triggers the
