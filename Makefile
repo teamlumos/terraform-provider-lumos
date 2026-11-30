@@ -35,14 +35,23 @@ check-overlay:
 # (CVE-2026-111943).
 GO_VERSION := 1.26.10
 
+# Version written to gen.yaml's terraform.version, which the generated code
+# (User-Agent and so on) carries. Code is generated before its tag exists, so
+# this defaults to the next patch after the latest v1.* tag. Pass VERSION=x.y.z
+# for a minor or major release.
+LATEST_TAG := $(shell git describe --tags --abbrev=0 --match 'v1.*' 2>/dev/null | sed 's/^v//')
+VERSION ?= $(if $(LATEST_TAG),$(shell echo $(LATEST_TAG) | awk -F. '{print $$1"."$$2"."$$3+1}'))
+
 .PHONY: provider
 provider: check-overlay
-	@echo "Syncing gen.yaml version from latest v1.* git tag..."
-	@VERSION=$$(git describe --tags --abbrev=0 --match 'v1.*' 2>/dev/null | sed 's/^v//'); \
-	if [ -n "$$VERSION" ]; then \
-	  sed "s/^  version: .*/  version: $$VERSION/" .speakeasy/gen.yaml > .speakeasy/gen.yaml.tmp && mv .speakeasy/gen.yaml.tmp .speakeasy/gen.yaml; \
-	  echo "  Set terraform.version to $$VERSION"; \
+	@if [ -z "$(VERSION)" ]; then \
+	  echo "No v1.* tag found to bump from; pass the version the next tag will carry: make provider VERSION=x.y.z"; \
+	  exit 1; \
 	fi
+	@echo "$(VERSION)" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || \
+	  { echo "VERSION must look like x.y.z, got '$(VERSION)'"; exit 1; }
+	@echo "Setting terraform.version to $(VERSION), the version the next tag will carry..."
+	@sed "s/^  version: .*/  version: $(VERSION)/" .speakeasy/gen.yaml > .speakeasy/gen.yaml.tmp && mv .speakeasy/gen.yaml.tmp .speakeasy/gen.yaml
 	@echo "Running Speakeasy to generate the provider..."
 	speakeasy run --skip-compile --skip-versioning --skip-upload-spec
 	@echo "Setting the go directive to $(GO_VERSION)..."
