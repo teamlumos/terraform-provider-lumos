@@ -88,7 +88,11 @@ actions:
   # expand=appstore_settings,custom_attributes on this read.
   - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]
     update:
-      x-speakeasy-entity-operation: App#read
+      x-speakeasy-entity-operation:
+        terraform-datasource: App#read
+        terraform-resource:
+          - App#read
+          - AppImport#read
   - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
@@ -449,7 +453,11 @@ actions:
       x-speakeasy-entity-operation: Entitlement#create
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}"]["get"]
     update:
-      x-speakeasy-entity-operation: Entitlement#read
+      x-speakeasy-entity-operation:
+        terraform-datasource: Entitlement#read
+        terraform-resource:
+          - Entitlement#read
+          - EntitlementImport#read
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
@@ -516,6 +524,34 @@ actions:
       description: >-
         Message sent when a request for this entitlement is approved. Omitted
         or set to `null`, the entitlement inherits the app's message.
+
+  # resource "lumos_entitlement_import" and "lumos_app_import": create fetches
+  # the group or app from Okta by its Okta ID when Lumos doesn't have it yet,
+  # and read is the GET by ID. There is no delete, so destroy only forgets it.
+  - target: $["paths"]["/v1/entitlements:import"]["post"]
+    update:
+      x-speakeasy-entity-operation: EntitlementImport#create
+  - target: $["components"]["schemas"]["EntitlementImportInput"]
+    update:
+      x-speakeasy-entity: EntitlementImport
+      x-speakeasy-entity-description: >-
+        Imports a group from an Okta app as an entitlement, by the group's ID
+        in Okta. Destroy only removes it from state.
+  - target: $["components"]["schemas"]["EntitlementImportInput"]["properties"]["app_id","integration_specific_id"]
+    update:
+      x-speakeasy-param-force-new: true
+  - target: $["paths"]["/v1/apps:import"]["post"]
+    update:
+      x-speakeasy-entity-operation: AppImport#create
+  - target: $["components"]["schemas"]["AppImportInput"]
+    update:
+      x-speakeasy-entity: AppImport
+      x-speakeasy-entity-description: >-
+        Imports an app an Okta app manages, by the app's ID in Okta. Destroy
+        only removes it from state.
+  - target: $["components"]["schemas"]["AppImportInput"]["properties"]["source_app_id","integration_specific_id"]
+    update:
+      x-speakeasy-param-force-new: true
 
   # resource "lumos_entitlement_appstore_settings": writes an entitlement's
   # App Store settings through their own endpoint.
