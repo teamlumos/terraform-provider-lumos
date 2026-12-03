@@ -86,22 +86,22 @@ actions:
   # Also data "lumos_app", which reads one app by ID. The app shows its App
   # Store settings and custom attributes read-only, which needs
   # expand=appstore_settings,custom_attributes on this read.
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["get"]
     update:
       x-speakeasy-entity-operation: App#read
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]["parameters"][?@.name=="expand"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
   # Every update sends each field the plan holds, so a missing field was left
   # out of the config. The appUpdateBody hook sends null for a missing
   # *_override field, which clears it.
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["patch"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["patch"]
     update:
       x-speakeasy-entity-operation: App#update
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["delete"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["delete"]
     update:
       x-speakeasy-entity-operation: App#delete
-  - target: $["paths"]["/v1/apps/{app_uuid}"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-match: id
   - target: $["components"]["schemas"]["AppResponse"]
@@ -121,12 +121,12 @@ actions:
   # settings, which the API only accepts through their own endpoint, along
   # with the app's admins, which have an endpoint of their own. There is no
   # delete endpoint, so destroy leaves the settings as they are.
-  - target: $["paths"]["/v1/apps/{app_uuid}/appstore-settings"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/appstore-settings"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppAppstoreSettings#read#1
-  - target: $["paths"]["/v1/apps/{app_uuid}/appstore-settings"]["patch"]
+  - target: $["paths"]["/v1/apps/{app_id}/appstore-settings"]["patch"]
     update:
       # Every update sends each setting the plan holds, and the plan holds
       # only what the config sets, empty lists for omitted lists, and null.
@@ -135,19 +135,19 @@ actions:
       # the API lists an app only once it has an admin.
       x-speakeasy-entity-operation:
         - entityOperation: AppAppstoreSettings#create,update#2
-  - target: $["paths"]["/v1/apps/{app_uuid}/admins"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/admins"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppAppstoreSettings#read#2
   # PUT replaces the whole set, which is what a config holds.
-  - target: $["paths"]["/v1/apps/{app_uuid}/admins"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/admins"]["put"]
     update:
       x-speakeasy-entity-operation:
         - entityOperation: AppAppstoreSettings#create,update#1
   # Settings belong to one app; pointing the resource at another app means
   # managing a different app's settings.
-  - target: $["paths"]["/v1/apps/{app_uuid}/appstore-settings","/v1/apps/{app_uuid}/admins"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/appstore-settings","/v1/apps/{app_id}/admins"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
@@ -165,14 +165,14 @@ actions:
   # settings endpoint with that body.
   - target: $["paths"]
     update:
-      "/v1/apps/{app_uuid}/appstore-settings/":
+      "/v1/apps/{app_id}/appstore-settings/":
         patch:
           operationId: v1RemoveAppFromAppStore
           summary: Remove an app from the App Store
           tags: ["Apps"]
           x-speakeasy-entity-operation: AppAppstoreSettings#delete
           parameters:
-            - name: app_uuid
+            - name: app_id
               in: path
               required: true
               schema: {type: string}
@@ -661,14 +661,14 @@ actions:
             type: array
             items: {"$ref": "#/components/schemas/EntitlementOutput"}
             description: The app's entitlements.
-  - target: $["paths"]["/v1/apps/{app_uuid}/entitlements"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/entitlements"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppEntitlementListOutput"
-  - target: $["paths"]["/v1/apps/{app_uuid}/entitlements"]["get"]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/entitlements"]["get"]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
 
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]
     update:
       x-speakeasy-pagination:
         type: cursor
@@ -679,10 +679,10 @@ actions:
         # As for lumos_users: only a null next_page_token ends the list.
         outputs:
           nextCursor: $.next_page_token
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
     update:
       x-speakeasy-terraform-ignore: true
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_size"]["schema"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_size"]["schema"]
     update:
       default: 100
   - target: $["components"]["schemas"]["AppListOutput","EntitlementListOutput","AppEntitlementListOutput","DomainAccountListOutput","GroupListOutput","InlineWebhookListOutput","AppCategoryListOutput","IntegrationCatalogListOutput","CustomAttributeDefinitionListOutput","WorkflowStepTemplateListOutput"]["properties"]["next_page_token"]
@@ -691,7 +691,7 @@ actions:
   # expand changes the shape of the items, so it isn't an argument; the
   # lookups return the default shape, except that lumos_apps always reads
   # full App Store settings and custom attributes.
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts"]["get"]["parameters"][?@.name=="expand"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
 
@@ -717,7 +717,7 @@ actions:
         it, or use `lumos_app_entitlements` for one app.
 
   # data "lumos_app_entitlements": one app's entitlements.
-  - target: $["paths"]["/v1/apps/{app_uuid}/entitlements"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/entitlements"]["get"]
     update:
       x-speakeasy-entity-operation: AppEntitlements#read
   - target: $["components"]["schemas"]["AppEntitlementListOutput"]
@@ -1147,49 +1147,49 @@ actions:
   # mapping, and refuseUnbinding fails a plan that destroys or moves one.
   # Only the entitlement approval override has a DELETE, which turns the
   # override off.
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppApprovalWorkflow#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"]["put"]
     update:
       x-speakeasy-entity-operation: AppApprovalWorkflow#create,update
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppApprovalWorkflowBinding"
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppProvisioningWorkflow#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"]["put"]
     update:
       x-speakeasy-entity-operation: AppProvisioningWorkflow#create,update
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppProvisioningWorkflowBinding"
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppDeprovisioningWorkflow#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"]["put"]
     update:
       x-speakeasy-entity-operation: AppDeprovisioningWorkflow#create,update
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppDeprovisioningWorkflowBinding"
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}/approval-workflow-override"]["get"]
@@ -1391,23 +1391,23 @@ actions:
 
   # resource and data "lumos_pre_approval_rule". A rule lives under its app,
   # so it's addressed by app_id and id.
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules"]["post"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules"]["post"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#create
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"]["get"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"]["patch"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"]["patch"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#update
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"]["delete"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"]["delete"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#delete
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules","/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules","/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="pre_approval_rule_id"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="pre_approval_rule_id"]
     update:
       x-speakeasy-match: id
   - target: $["components"]["schemas"]["PreApprovalRule"]
@@ -1538,7 +1538,7 @@ actions:
           entitlements.
 
   # data "lumos_pre_approval_rules": an app's rules.
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules"]["get"]
     update:
       x-speakeasy-entity-operation: PreApprovalRules#read
       x-speakeasy-pagination:
@@ -1556,7 +1556,7 @@ actions:
   - target: $["components"]["schemas"]["PreApprovalRuleListOutput"]["properties"]["pre_approval_rules"]
     update:
       description: The app's pre-approval rules.
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
     update:
       x-speakeasy-terraform-ignore: true
   - target: $["components"]["schemas"]["PreApprovalRuleListOutput"]["properties"]["next_page_token"]
