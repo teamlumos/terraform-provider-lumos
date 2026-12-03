@@ -322,6 +322,10 @@ actions:
           description: Label of the option pre-selected when a user opens the request form. Null means no option is pre-selected.
   # The API also reads an empty list back as null, so the read turns those
   # into [] and a config that sets [] to clear one matches what's read.
+  # The eligibility condition and message read back wrapped in {condition}
+  # and {client_message}, which a config doesn't write (see below). Null
+  # operators are dropped from the condition because a config never has
+  # them.
   - target: $["components"]["schemas"]["AppStoreSettingsResponse"]
     update:
       x-speakeasy-transform-from-api:
@@ -329,6 +333,8 @@ actions:
           .allowed_requester_group_uuids |= (. // [])
           | .custom_intake_fields |= (. // [])
           | .time_based_access.options |= (if . == null then [] else map(.label) end)
+          | .eligibility_condition |= (.condition | if . == null then . else walk(if type == "object" then with_entries(select(.value != null)) else . end) end)
+          | .eligibility_client_message |= .client_message
 
   # Requester groups have no order and no duplicates in the API.
   - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["allowed_requester_group_uuids"]["anyOf"][?@.type=="array"]
@@ -348,9 +354,52 @@ actions:
     update:
       required: [in_app_store, catalog_visibility, allow_permission_selection, allow_multiple_permission_selection]
   # Omitting one of these plans null, which clears it.
-  - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["redirect_url","request_instructions","request_validation_webhook_uuid","default_entitlement"]
+  - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["redirect_url","request_instructions","default_entitlement","eligibility_client_message"]
     update:
       x-speakeasy-param-computed: false
+
+  # Request eligibility. The API wraps the condition and the message in
+  # {condition} and {client_message} so that a PATCH can tell "remove it"
+  # from "leave it unchanged". A config always says the whole value, so the
+  # provider unwraps them: the condition is a Lumos condition written with
+  # jsonencode, as on lumos_access_policy, and the message is a string. The
+  # eligibilityFields hook wraps them again on the way out.
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["eligibility_condition","eligibility_client_message"]["anyOf"]
+    remove: true
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["eligibility_condition"]
+    update:
+      type: object
+      additionalProperties: true
+      x-speakeasy-type-override: any
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["eligibility_client_message"]
+    update:
+      type: string
+  # The API refuses "" for the message; the plan refuses it first and says to
+  # leave it out instead.
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput"]["properties"]["eligibility_client_message"]
+    update:
+      maxLength: 2000
+      x-speakeasy-plan-validators: LeaveOutToClear
+  # While request eligibility is on, the legacy webhook is a view of the
+  # condition: setting one changes what the other reads back. Each is
+  # computed, and a config sets at most one of them. The plan modifiers plan
+  # the other one's read-back value, and the API refuses a request with both.
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput"]["properties"]["eligibility_condition"]
+    update:
+      x-speakeasy-plan-modifiers: ConditionFollowsLegacyWebhook
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput"]["properties"]["request_validation_webhook_uuid"]
+    update:
+      deprecated: true
+      x-speakeasy-conflicts-with: eligibility_condition
+      x-speakeasy-plan-modifiers: LegacyWebhookFollowsCondition
+  - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["request_validation_webhook_uuid"]
+    update:
+      description: >-
+        Deprecated: use `eligibility_condition`. UUID of the inline webhook
+        called to validate access requests. While request eligibility is
+        enabled for your organization, it's the webhook only when
+        `eligibility_condition` is exactly that webhook accepting the request,
+        and otherwise null.
   - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["time_based_access"]["properties"]["default"]
     update:
       x-speakeasy-param-computed: false
@@ -418,7 +467,39 @@ actions:
       time_based_access:
         description: Time-based access options and the pre-selected default. Omitted or set to `null`, the options are cleared to an empty list and the default to `null`.
       request_validation_webhook_uuid:
-        description: UUID of the inline webhook called to validate access requests. Omitted or set to `null`, the webhook is cleared.
+        description: >-
+          Deprecated: use `eligibility_condition`. UUID of the inline webhook
+          called to validate access requests. Omitted or set to `null`, the
+          webhook is cleared. While request eligibility is enabled for your
+          organization, setting it sets `eligibility_condition` to that
+          webhook accepting the request. Can't be set together with
+          `eligibility_condition`.
+      eligibility_condition:
+        description: >-
+          Who can request this app, as a Lumos condition written with
+          `jsonencode`. A request that doesn't match is rejected before it's
+          created, with `eligibility_client_message`. Entitlements use it
+          unless they override it. Omitted or set to `null`, the condition is
+          removed. Requires request eligibility to be enabled for your
+          organization; otherwise the apply fails with
+          `eligibility.not_enabled`.
+
+
+          A condition is a single check,
+          `{ attribute = { label = "<name>", value = "<path>" }, <operator> = <value> }`,
+          or checks combined with `and`, `or` and `not`. Accepted attributes:
+          `identity.groups[*].external_id` and `requester.groups[*].external_id`
+          with `contains_any` (a list of `{ label, value }` groups, by the ID
+          the group has in its app); `requester.uuid` with `exists`;
+          `product_area` with `contains_any`; and `webhook.responses["<webhook
+          ID>"]` with `equals = "ACCEPT"`, not inside a `not`. Give every
+          attribute and value as `{ label, value }`, the form Lumos reads back.
+      eligibility_client_message:
+        description: >-
+          The message shown to the requester when `eligibility_condition`
+          rejects a request. At most 2,000 characters. Omitted or set to
+          `null`, Lumos shows its default message. Requires request
+          eligibility to be enabled for your organization.
       redirect_url:
         description: If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Max 2048 characters. Omitted or set to `null`, the redirect is cleared.
       default_entitlement:
@@ -540,7 +621,7 @@ actions:
       x-speakeasy-entity-description: >-
         An entitlement's App Store settings: whether it's listed, and its
         overrides of the app's requester groups, time-based access options and
-        request validation webhook. Keyed by the entitlement's ID.
+        request eligibility. Keyed by the entitlement's ID.
   # The API hides an entitlement from the App Store by setting
   # visible_in_appstore to false, not with a DELETE. As for apps, destroy
   # uses an operation that exists only in the provider's spec, and a hook
@@ -578,6 +659,7 @@ actions:
         jq: |
           if . == null then . else
             .time_based_access_override |= (if . == null then null else {options: (.options | map(.label))} end)
+            | .eligibility_condition_override |= (if . == null or .condition == null then . else .condition |= walk(if type == "object" then with_entries(select(.value != null)) else . end) end)
           end
   # What a null read back means, worded like the other settings
   # descriptions.
@@ -586,7 +668,13 @@ actions:
       description: UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. Null means the entitlement inherits the app's groups.
   - target: $["components"]["schemas"]["EntitlementAppStoreSettings"]["properties"]["request_validation_webhook_uuid"]
     update:
-      description: UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.
+      description: >-
+        Deprecated: use `eligibility_condition_override`. UUID of the inline
+        webhook called to validate access requests for this entitlement. Null
+        means the entitlement has no webhook of its own. While request
+        eligibility is enabled for your organization, it's the webhook only
+        when `eligibility_condition_override` is exactly that webhook
+        accepting the request.
   # Requester groups have no order and no duplicates in the API.
   - target: $["components"]["schemas"]["EntitlementAppStoreSettings","EntitlementAppStoreSettingsPatchInput"]["properties"]["allowed_requester_group_uuids_override"]["anyOf"][?@.type=="array"]
     update:
@@ -609,16 +697,71 @@ actions:
         options.
   - target: $["components"]["schemas"]["EntitlementAppStoreSettingsPatchInput"]["properties"]["request_validation_webhook_uuid"]
     update:
+      deprecated: true
+      x-speakeasy-conflicts-with: eligibility_condition_override
+      x-speakeasy-plan-modifiers: LegacyWebhookFollowsCondition
       description: >-
-        UUID of the inline webhook called to validate access requests for this
-        entitlement. Omitted or set to `null`, the entitlement has no webhook
-        of its own.
+        Deprecated: use `eligibility_condition_override`. UUID of the inline
+        webhook called to validate access requests for this entitlement.
+        Omitted or set to `null`, the entitlement has no webhook of its own.
+        While request eligibility is enabled for your organization, setting
+        it sets `eligibility_condition_override` to that webhook accepting the
+        request. Can't be set together with `eligibility_condition_override`.
   # The overrides follow the config: leaving one out means the entitlement
   # inherits the app's setting, so the provider never fills one in from
-  # what the API holds.
-  - target: $["components"]["schemas"]["EntitlementAppStoreSettings"]["properties"]["allowed_requester_group_uuids_override","request_validation_webhook_uuid","time_based_access_override"]
+  # what the API holds. The condition override is the exception: it's a view
+  # of the legacy webhook, as on the app.
+  - target: $["components"]["schemas"]["EntitlementAppStoreSettings"]["properties"]["allowed_requester_group_uuids_override","time_based_access_override","eligibility_client_message_override"]
     update:
       x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["EntitlementAppStoreSettingsPatchInput"]["properties"]["eligibility_condition_override"]
+    update:
+      x-speakeasy-plan-modifiers: ConditionFollowsLegacyWebhook
+
+  # An entitlement's eligibility overrides keep the API's objects, because
+  # each has three states: null inherits the app's setting, an object with a
+  # value overrides it, and an empty object overrides it with nothing (no
+  # condition, or the default message). The condition inside is a Lumos
+  # condition written with jsonencode, as on the app.
+  - target: $["components"]["schemas"]["EligibilityCondition","EligibilityConditionInput"]["properties"]["condition"]["anyOf"]
+    remove: true
+  - target: $["components"]["schemas"]["EligibilityCondition","EligibilityConditionInput"]["properties"]["condition"]
+    update:
+      type: object
+      additionalProperties: true
+      x-speakeasy-type-override: any
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["EligibilityClientMessage"]["properties"]["client_message"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["EntitlementAppStoreSettingsPatchInput"]["properties"]
+    update:
+      eligibility_condition_override:
+        description: >-
+          This entitlement's own eligibility condition, overriding the app's
+          `eligibility_condition`. Omitted or set to `null`, the entitlement
+          inherits the app's condition. Set to `{}`, the override is on with
+          no condition: anyone can request this entitlement, even if the app
+          has a condition. Requires request eligibility to be enabled for your
+          organization.
+      eligibility_client_message_override:
+        description: >-
+          This entitlement's own message for when its condition rejects a
+          request, overriding the app's `eligibility_client_message`. Omitted
+          or set to `null`, the entitlement inherits the app's message. Set to
+          `{}`, the override is on with Lumos's default message. Requires
+          request eligibility to be enabled for your organization.
+  - target: $["components"]["schemas"]["EligibilityConditionInput"]["properties"]["condition"]
+    update:
+      description: >-
+        The condition, written with `jsonencode` in the same form as the app's
+        `eligibility_condition`. Omitted, the override has no condition.
+  - target: $["components"]["schemas"]["EligibilityClientMessageInput"]["properties"]["client_message"]
+    update:
+      description: >-
+        The message shown to the requester when the condition rejects a
+        request. At most 2,000 characters. Omitted, Lumos shows its default
+        message.
   # The spec's description tells API callers to send null; in a config,
   # that's omitting the block or setting it to null.
   - target: $["components"]["schemas"]["EntitlementTimeBasedAccessOverridePatchInput"]["properties"]["options"]
