@@ -88,11 +88,7 @@ actions:
   # expand=appstore_settings,custom_attributes on this read.
   - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]
     update:
-      x-speakeasy-entity-operation:
-        terraform-datasource: App#read
-        terraform-resource:
-          - App#read
-          - AppImport#read
+      x-speakeasy-entity-operation: App#read
   - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
@@ -453,11 +449,7 @@ actions:
       x-speakeasy-entity-operation: Entitlement#create
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}"]["get"]
     update:
-      x-speakeasy-entity-operation:
-        terraform-datasource: Entitlement#read
-        terraform-resource:
-          - Entitlement#read
-          - EntitlementImport#read
+      x-speakeasy-entity-operation: Entitlement#read
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
@@ -526,11 +518,36 @@ actions:
         or set to `null`, the entitlement inherits the app's message.
 
   # resource "lumos_entitlement_import" and "lumos_app_import": create fetches
-  # the group or app from Okta by its Okta ID when Lumos doesn't have it yet,
-  # and read is the GET by ID. There is no delete, so destroy only forgets it.
+  # the group or app from Okta by its Okta ID when Lumos doesn't have it yet.
+  # They keep only their inputs and the ID: a read by ID would bring the whole
+  # lumos_entitlement or lumos_app schema, so there's none. There is no delete,
+  # so destroy only forgets it.
+  - target: $["components"]["schemas"]
+    update:
+      EntitlementImportOutput:
+        type: object
+        required: [id]
+        properties:
+          id:
+            type: string
+            description: >-
+              The entitlement's ID, which the `lumos_entitlement` data source
+              and `lumos_entitlement_appstore_settings` take.
+      AppImportOutput:
+        type: object
+        required: [id]
+        properties:
+          id:
+            type: string
+            description: >-
+              The app's ID, which the `lumos_app` data source and
+              `lumos_app_appstore_settings` take.
   - target: $["paths"]["/v1/entitlements:import"]["post"]
     update:
       x-speakeasy-entity-operation: EntitlementImport#create
+  - target: $["paths"]["/v1/entitlements:import"]["post"]["responses"]["200","201"]["content"]["application/json"]["schema"]
+    update:
+      $ref: "#/components/schemas/EntitlementImportOutput"
   - target: $["components"]["schemas"]["EntitlementImportInput"]
     update:
       x-speakeasy-entity: EntitlementImport
@@ -543,6 +560,9 @@ actions:
   - target: $["paths"]["/v1/apps:import"]["post"]
     update:
       x-speakeasy-entity-operation: AppImport#create
+  - target: $["paths"]["/v1/apps:import"]["post"]["responses"]["200","201"]["content"]["application/json"]["schema"]
+    update:
+      $ref: "#/components/schemas/AppImportOutput"
   - target: $["components"]["schemas"]["AppImportInput"]
     update:
       x-speakeasy-entity: AppImport
