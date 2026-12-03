@@ -16,7 +16,7 @@ type V1ImportAppResponse struct {
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
 	// Successful Response
-	AppResponse *shared.AppResponse
+	AppImportOutput *shared.AppImportOutput
 	// Bad Request
 	APIErrorEnvelope *shared.APIErrorEnvelope
 }
@@ -53,11 +53,11 @@ func (v *V1ImportAppResponse) GetRawResponse() *http.Response {
 	return v.RawResponse
 }
 
-func (v *V1ImportAppResponse) GetAppResponse() *shared.AppResponse {
+func (v *V1ImportAppResponse) GetAppImportOutput() *shared.AppImportOutput {
 	if v == nil {
 		return nil
 	}
-	return v.AppResponse
+	return v.AppImportOutput
 }
 
 func (v *V1ImportAppResponse) GetAPIErrorEnvelope() *shared.APIErrorEnvelope {

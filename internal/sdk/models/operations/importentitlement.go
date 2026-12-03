@@ -16,7 +16,7 @@ type ImportEntitlementResponse struct {
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
 	// Successful Response
-	EntitlementOutput *shared.EntitlementOutput
+	EntitlementImportOutput *shared.EntitlementImportOutput
 	// Bad Request
 	APIErrorEnvelope *shared.APIErrorEnvelope
 }
@@ -53,11 +53,11 @@ func (i *ImportEntitlementResponse) GetRawResponse() *http.Response {
 	return i.RawResponse
 }
 
-func (i *ImportEntitlementResponse) GetEntitlementOutput() *shared.EntitlementOutput {
+func (i *ImportEntitlementResponse) GetEntitlementImportOutput() *shared.EntitlementImportOutput {
 	if i == nil {
 		return nil
 	}
-	return i.EntitlementOutput
+	return i.EntitlementImportOutput
 }
 
 func (i *ImportEntitlementResponse) GetAPIErrorEnvelope() *shared.APIErrorEnvelope {

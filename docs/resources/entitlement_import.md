@@ -3,12 +3,12 @@
 page_title: "lumos_entitlement_import Resource - terraform-provider-lumos"
 subcategory: ""
 description: |-
-  An entitlement on an app: a role, license, group or permission. App Store settings show here read-only; manage them with lumos_entitlement_appstore_settings.
+  Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy only removes it from state.
 ---
 
 # lumos_entitlement_import (Resource)
 
-An entitlement on an app: a role, license, group or permission. App Store settings show here read-only; manage them with `lumos_entitlement_appstore_settings`.
+Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy only removes it from state.
 
 ## Example Usage
 
@@ -29,75 +29,4 @@ resource "lumos_entitlement_import" "my_entitlementimport" {
 
 ### Read-Only
 
-- `approval_workflow_override` (Attributes) The entitlement's approval workflow override. Returns {id} by default; expand with expand=approval_workflow_override for the full workflow. (see [below for nested schema](#nestedatt--approval_workflow_override))
-- `appstore_settings` (Attributes) The entitlement's AppStore-catalog settings. Null unless expanded with expand=appstore_settings. Omitted entirely (not present, not null) when the parent app isn't enrolled in the AppStore. (see [below for nested schema](#nestedatt--appstore_settings))
-- `custom_approval_message_override` (String) This entitlement's own custom approval message, shown to requesters when the entitlement is approved, overriding the app's. Null means this entitlement inherits the app's approval message.
-- `deprovisioning_workflow` (Attributes) The entitlement's deprovisioning workflow. Returns {id} by default; expand with expand=deprovisioning_workflow for the full workflow. (see [below for nested schema](#nestedatt--deprovisioning_workflow))
-- `description` (String) The description shown to requesters: `description_override` if set, otherwise the integration's own description. Read-only; set `description_override` instead.
-- `description_override` (String) The description set in Lumos, kept across syncs. Null when none is set, and the entitlement shows its integration's description.
-- `entitlement_type_label` (String) Human-readable label for the entitlement's type (e.g. 'Role', 'License', 'Group').
-- `id` (String) The ID of this entitlement.
-- `label` (String) Human-readable label for the entitlement (e.g. a role or license name).
-- `provisioning_workflow` (Attributes) The entitlement's provisioning workflow. Returns {id} by default; expand with expand=provisioning_workflow for the full workflow. (see [below for nested schema](#nestedatt--provisioning_workflow))
-- `source` (String) How this entitlement was discovered. `manual` is created in Lumos; other values come from an upstream integration.
-
-<a id="nestedatt--approval_workflow_override"></a>
-### Nested Schema for `approval_workflow_override`
-
-Read-Only:
-
-- `id` (String) UUID of the bound workflow.
-
-
-<a id="nestedatt--appstore_settings"></a>
-### Nested Schema for `appstore_settings`
-
-Read-Only:
-
-- `allowed_requester_group_uuids_override` (Set of String) UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. Null means the entitlement inherits the app's groups.
-- `request_validation_webhook_uuid` (String) UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.
-- `time_based_access_override` (Attributes) This entitlement's own time-based access options. Null means this entitlement inherits the app's time-based access options. (see [below for nested schema](#nestedatt--appstore_settings--time_based_access_override))
-- `visible_in_appstore` (Boolean) Whether this entitlement is visible in the AppStore catalog.
-
-<a id="nestedatt--appstore_settings--time_based_access_override"></a>
-### Nested Schema for `appstore_settings.time_based_access_override`
-
-Read-Only:
-
-- `options` (List of String) Labels of the time-based access options for this entitlement's override, referencing options already defined for the organization. Must contain at least one label. To inherit the app's options instead, omit `time_based_access_override` or set it to `null`.
-
-
-
-<a id="nestedatt--deprovisioning_workflow"></a>
-### Nested Schema for `deprovisioning_workflow`
-
-Read-Only:
-
-- `id` (String) UUID of the bound workflow.
-
-
-<a id="nestedatt--provisioning_workflow"></a>
-### Nested Schema for `provisioning_workflow`
-
-Read-Only:
-
-- `id` (String) UUID of the bound workflow.
-
-## Import
-
-Import is supported using the following syntax:
-
-In Terraform v1.5.0 and later, the [`import` block](https://developer.hashicorp.com/terraform/language/import) can be used with the `id` attribute, for example:
-
-```terraform
-import {
-  to = lumos_entitlement_import.my_lumos_entitlement_import
-  id = "..."
-}
-```
-
-The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
-
-```shell
-terraform import lumos_entitlement_import.my_lumos_entitlement_import "..."
-```
+- `id` (String) The entitlement's ID, which the `lumos_entitlement` data source and `lumos_entitlement_appstore_settings` take.

@@ -4131,12 +4131,12 @@ func (s *Entitlements) ImportEntitlement(ctx context.Context, request shared.Ent
 				return nil, err
 			}
 
-			var out shared.EntitlementOutput
+			var out shared.EntitlementImportOutput
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 				return nil, err
 			}
 
-			res.EntitlementOutput = &out
+			res.EntitlementImportOutput = &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {

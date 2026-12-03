@@ -1,7 +1,7 @@
 lockVersion: 2.0.0
 id: c7830d5c-39eb-428e-bde1-daaba29fa325
 management:
-  docChecksum: 41bd3df35c008bea143eceadde28f44f
+  docChecksum: 1d5cb6b3996d5f22262da661b47e07f7
   docVersion: 0.1.0
   speakeasyVersion: 1.800.1
   generationVersion: 2.943.0
@@ -33,11 +33,7 @@ trackedFiles:
     pristine_git_object: 8e707bb129af1da185ba30b4c289b0160819c437
   examples/data-sources/lumos_current_user/data-source.tf: {}
   examples/data-sources/lumos_users/data-source.tf: {}
-  examples/resources/lumos_app_import/import-by-string-id.tf: {}
-  examples/resources/lumos_app_import/import.sh: {}
   examples/resources/lumos_app_import/resource.tf: {}
-  examples/resources/lumos_entitlement_import/import-by-string-id.tf: {}
-  examples/resources/lumos_entitlement_import/import.sh: {}
   examples/resources/lumos_entitlement_import/resource.tf: {}
   go.mod:
     id: c47645c391ad
@@ -522,6 +518,7 @@ trackedFiles:
   internal/sdk/models/shared/appdeprovisioningworkflowbinding.go: {}
   internal/sdk/models/shared/appentitlementlistoutput.go: {}
   internal/sdk/models/shared/appimportinput.go: {}
+  internal/sdk/models/shared/appimportoutput.go: {}
   internal/sdk/models/shared/applicationtagoutput.go: {}
   internal/sdk/models/shared/applistoutput.go: {}
   internal/sdk/models/shared/appprovisioningworkflowbinding.go: {}
@@ -560,6 +557,7 @@ trackedFiles:
   internal/sdk/models/shared/entitlementcreateinput.go: {}
   internal/sdk/models/shared/entitlementdeprovisioningworkflowbinding.go: {}
   internal/sdk/models/shared/entitlementimportinput.go: {}
+  internal/sdk/models/shared/entitlementimportoutput.go: {}
   internal/sdk/models/shared/entitlementlistoutput.go: {}
   internal/sdk/models/shared/entitlementoutput.go: {}
   internal/sdk/models/shared/entitlementprovisioningworkflowbinding.go: {}
@@ -2793,7 +2791,7 @@ examples:
         application/json: {"app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "integration_specific_id": "00g1a2b3c4D5e6F7g8h9"}
       responses:
         "200":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "google-workspace-deep-inbox"}
+          application/json: {"id": "<id>"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":

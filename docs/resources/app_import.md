@@ -3,12 +3,12 @@
 page_title: "lumos_app_import Resource - terraform-provider-lumos"
 subcategory: ""
 description: |-
-  A custom app, or a connected integration. App Store settings show here read-only; manage them with lumos_app_appstore_settings.
+  Imports an app an Okta app manages, by the app's ID in Okta. Destroy only removes it from state.
 ---
 
 # lumos_app_import (Resource)
 
-A custom app, or a connected integration. App Store settings show here read-only; manage them with `lumos_app_appstore_settings`.
+Imports an app an Okta app manages, by the app's ID in Okta. Destroy only removes it from state.
 
 ## Example Usage
 
@@ -29,147 +29,4 @@ resource "lumos_app_import" "my_appimport" {
 
 ### Read-Only
 
-- `app_class_id` (String) The catalog identifier of the underlying app (e.g. "github.com"). Custom apps return "custom".
-- `approval_workflow` (Attributes) The approval workflow for this app. Returns {id} by default; expand with expand=approval_workflow for the full workflow object. Omitted entirely if the caller lacks read access to approval workflow templates. (see [below for nested schema](#nestedatt--approval_workflow))
-- `appstore_settings` (Attributes) AppStore membership and settings. Present when the caller has read access to AppStore items. Returns {in_app_store} by default; expand with expand=appstore_settings for the full settings object. (see [below for nested schema](#nestedatt--appstore_settings))
-- `category` (String) The category this app belongs to.
-- `category_override` (String) The category set for this app in your organization, exactly as written. `category` shows it when set. Null when the app uses its default category. A custom app has no default category, so on one this is always the category it shows.
-- `custom_attributes` (Attributes Map) Custom attributes configured on this app, keyed by the attribute's name. (see [below for nested schema](#nestedatt--custom_attributes))
-- `default_deprovisioning_workflow` (Attributes) The default deprovisioning workflow for this app. Returns {id} by default; expand with expand=default_deprovisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows. (see [below for nested schema](#nestedatt--default_deprovisioning_workflow))
-- `default_provisioning_workflow` (Attributes) The default provisioning workflow for this app. Returns {id} by default; expand with expand=default_provisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows. (see [below for nested schema](#nestedatt--default_provisioning_workflow))
-- `description` (String) A description of the app.
-- `description_override` (String) The description set for this app in your organization, exactly as written. `description` shows it when set. Null when the app uses its default description. A custom app has no default description, so on one this is always the description it shows.
-- `disconnected` (Boolean) Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_uuid}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_uuid}`.
-- `id` (String) The unique identifier of the app.
-- `instance_id` (String) The app-instance identifier distinguishing multiple instances of the same app.
-- `label` (String) The display name of the app.
-- `label_override` (String) The display name set for this app in your organization, exactly as written. `label` shows it when set. Null when the app uses its default name. A custom app has no default name, so on one this is always the name it shows.
-- `logo_url` (String) URL of the app logo image.
-- `logo_url_override` (String) The logo URL set for this app in your organization, exactly as written. `logo_url` shows it when set. Null when the app uses its default logo.
-- `post_approval_message` (String) Custom message shown to the requester after their access request is approved. Omitted when none is set.
-- `status` (String) The lifecycle status of this app. One of `discovered`, `in-review`, `needs-review`, `approved`, `blocklisted`, `deprecated`.
-- `sync_status` (String) The state of this app's most recent sync: `syncing` while one is running, `success` or `failed` once it finished. Omitted when no sync result is recorded — the app has never synced, or was disconnected.
-- `website_url` (String) URL of the app's official website.
-- `website_url_override` (String) The website URL set for this app in your organization, exactly as written. `website_url` shows it when set. Null when the app uses its default website, if any.
-
-<a id="nestedatt--approval_workflow"></a>
-### Nested Schema for `approval_workflow`
-
-Read-Only:
-
-- `id` (String) UUID of the bound workflow.
-
-
-<a id="nestedatt--appstore_settings"></a>
-### Nested Schema for `appstore_settings`
-
-Read-Only:
-
-- `allow_multiple_permission_selection` (Boolean) When true, requesters may select more than one entitlement in a single request.
-- `allow_permission_selection` (Boolean) When true, requesters may select which entitlement to request. When false, the default entitlement is used automatically and only approvers can change it. An app that was never configured reports the value Lumos applies when validating its access requests, which may be false.
-- `allowed_requester_group_uuids` (Set of String) UUIDs of the groups whose members may request this app. Null means everyone in your organization can request the app.
-- `catalog_visibility` (String) Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.
-- `custom_intake_fields` (Attributes Set) Custom form questions shown to requesters before they submit an access request. Null means no custom fields are configured. (see [below for nested schema](#nestedatt--appstore_settings--custom_intake_fields))
-- `default_entitlement` (Attributes) The entitlement pre-selected by default when a user opens the request form. Null means no default is set. (see [below for nested schema](#nestedatt--appstore_settings--default_entitlement))
-- `in_app_store` (Boolean) Whether this app is listed in the AppStore catalog.
-- `redirect_url` (String) If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters.
-- `request_instructions` (String) Custom instructions shown to a requester when they open the access-request form. Null means no custom instructions are set.
-- `request_validation_webhook_uuid` (String) UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.
-- `time_based_access` (Attributes) Time-based access configuration for this app. (see [below for nested schema](#nestedatt--appstore_settings--time_based_access))
-
-<a id="nestedatt--appstore_settings--custom_intake_fields"></a>
-### Nested Schema for `appstore_settings.custom_intake_fields`
-
-Read-Only:
-
-- `description` (String) Additional guidance shown alongside the prompt.
-- `dropdown_options` (List of String) Selectable options for this field. Present only when field_type is "dropdown".
-- `field_type` (String)
-- `is_required` (Boolean) Whether the requester must answer this field to submit a request.
-- `prompt` (String) The question shown to the requester.
-- `reference_key` (String) Stable identifier for this field. It is unique within the app and cannot be changed.
-
-
-<a id="nestedatt--appstore_settings--default_entitlement"></a>
-### Nested Schema for `appstore_settings.default_entitlement`
-
-Read-Only:
-
-- `id` (String) The UUID of the entitlement.
-
-
-<a id="nestedatt--appstore_settings--time_based_access"></a>
-### Nested Schema for `appstore_settings.time_based_access`
-
-Read-Only:
-
-- `default` (String) Label of the option pre-selected when a user opens the request form. Null means no option is pre-selected.
-- `options` (List of String) Labels of the time-based access options offered for this app. An empty list means the app uses the domain-level defaults.
-
-
-
-<a id="nestedatt--custom_attributes"></a>
-### Nested Schema for `custom_attributes`
-
-Read-Only:
-
-- `type` (String) The type of custom attribute. Only text and user options are available today
-- `value` (Attributes) The value of the attribute for an individual Order (see [below for nested schema](#nestedatt--custom_attributes--value))
-
-<a id="nestedatt--custom_attributes--value"></a>
-### Nested Schema for `custom_attributes.value`
-
-Read-Only:
-
-- `array_of_user` (Attributes List) (see [below for nested schema](#nestedatt--custom_attributes--value--array_of_user))
-- `date_time` (String)
-- `integer` (Number)
-- `str` (String)
-
-<a id="nestedatt--custom_attributes--value--array_of_user"></a>
-### Nested Schema for `custom_attributes.value.array_of_user`
-
-Read-Only:
-
-- `email` (String) The email of this user.
-- `family_name` (String) The family name of this user.
-- `given_name` (String) The given name of this user.
-- `id` (String) The ID of this user.
-- `status` (String) The status of this user.
-
-
-
-
-<a id="nestedatt--default_deprovisioning_workflow"></a>
-### Nested Schema for `default_deprovisioning_workflow`
-
-Read-Only:
-
-- `id` (String) UUID of the bound workflow.
-
-
-<a id="nestedatt--default_provisioning_workflow"></a>
-### Nested Schema for `default_provisioning_workflow`
-
-Read-Only:
-
-- `id` (String) UUID of the bound workflow.
-
-## Import
-
-Import is supported using the following syntax:
-
-In Terraform v1.5.0 and later, the [`import` block](https://developer.hashicorp.com/terraform/language/import) can be used with the `id` attribute, for example:
-
-```terraform
-import {
-  to = lumos_app_import.my_lumos_app_import
-  id = "..."
-}
-```
-
-The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
-
-```shell
-terraform import lumos_app_import.my_lumos_app_import "..."
-```
+- `id` (String) The app's ID, which the `lumos_app` data source and `lumos_app_appstore_settings` take.

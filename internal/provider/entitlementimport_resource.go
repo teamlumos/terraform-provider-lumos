@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -14,12 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-	speakeasy_boolplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/boolplanmodifier"
-	speakeasy_objectplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/objectplanmodifier"
-	speakeasy_setplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/setplanmodifier"
-	custom_stringplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/stringplanmodifier"
-	speakeasy_stringplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/stringplanmodifier"
-	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk"
 )
 
@@ -39,19 +32,9 @@ type EntitlementImportResource struct {
 
 // EntitlementImportResourceModel describes the resource data model.
 type EntitlementImportResourceModel struct {
-	AppID                         types.String                                         `tfsdk:"app_id"`
-	ApprovalWorkflowOverride      *tfTypes.EntitlementRefInput                         `tfsdk:"approval_workflow_override"`
-	AppstoreSettings              *tfTypes.AppstoreSettingsEntitlementAppStoreSettings `tfsdk:"appstore_settings"`
-	CustomApprovalMessageOverride types.String                                         `tfsdk:"custom_approval_message_override"`
-	DeprovisioningWorkflow        *tfTypes.EntitlementRefInput                         `tfsdk:"deprovisioning_workflow"`
-	Description                   types.String                                         `tfsdk:"description"`
-	DescriptionOverride           types.String                                         `tfsdk:"description_override"`
-	EntitlementTypeLabel          types.String                                         `tfsdk:"entitlement_type_label"`
-	ID                            types.String                                         `tfsdk:"id"`
-	IntegrationSpecificID         types.String                                         `tfsdk:"integration_specific_id"`
-	Label                         types.String                                         `tfsdk:"label"`
-	ProvisioningWorkflow          *tfTypes.EntitlementRefInput                         `tfsdk:"provisioning_workflow"`
-	Source                        types.String                                         `tfsdk:"source"`
+	AppID                 types.String `tfsdk:"app_id"`
+	ID                    types.String `tfsdk:"id"`
+	IntegrationSpecificID types.String `tfsdk:"integration_specific_id"`
 }
 
 func (r *EntitlementImportResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -60,118 +43,18 @@ func (r *EntitlementImportResource) Metadata(ctx context.Context, req resource.M
 
 func (r *EntitlementImportResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "An entitlement on an app: a role, license, group or permission. App Store settings show here read-only; manage them with `lumos_entitlement_appstore_settings`.",
+		MarkdownDescription: "Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy only removes it from state.",
 		Attributes: map[string]schema.Attribute{
 			"app_id": schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplaceIfConfigured(),
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
 				},
 				Description: `The ID of the Okta app in Lumos the group comes from. Requires replacement if changed.`,
 			},
-			"approval_workflow_override": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `UUID of the bound workflow.`,
-					},
-				},
-				Description: `The entitlement's approval workflow override. Returns {id} by default; expand with expand=approval_workflow_override for the full workflow.`,
-			},
-			"appstore_settings": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"allowed_requester_group_uuids_override": schema.SetAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Set{
-							speakeasy_setplanmodifier.SuppressDiff(speakeasy_setplanmodifier.ExplicitSuppress),
-						},
-						ElementType: types.StringType,
-						Description: `UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. Null means the entitlement inherits the app's groups.`,
-					},
-					"request_validation_webhook_uuid": schema.StringAttribute{
-						Computed:    true,
-						Description: `UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.`,
-					},
-					"time_based_access_override": schema.SingleNestedAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Object{
-							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-						},
-						Attributes: map[string]schema.Attribute{
-							"options": schema.ListAttribute{
-								Computed:    true,
-								ElementType: types.StringType,
-								Description: `Labels of the time-based access options for this entitlement's override, referencing options already defined for the organization. Must contain at least one label. To inherit the app's options instead, omit ` + "`" + `time_based_access_override` + "`" + ` or set it to ` + "`" + `null` + "`" + `.`,
-							},
-						},
-						Description: `This entitlement's own time-based access options. Null means this entitlement inherits the app's time-based access options.`,
-					},
-					"visible_in_appstore": schema.BoolAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Bool{
-							speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
-						},
-						Description: `Whether this entitlement is visible in the AppStore catalog.`,
-					},
-				},
-				Description: `The entitlement's AppStore-catalog settings. Null unless expanded with expand=appstore_settings. Omitted entirely (not present, not null) when the parent app isn't enrolled in the AppStore.`,
-			},
-			"custom_approval_message_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `This entitlement's own custom approval message, shown to requesters when the entitlement is approved, overriding the app's. Null means this entitlement inherits the app's approval message.`,
-			},
-			"deprovisioning_workflow": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `UUID of the bound workflow.`,
-					},
-				},
-				Description: `The entitlement's deprovisioning workflow. Returns {id} by default; expand with expand=deprovisioning_workflow for the full workflow.`,
-			},
-			"description": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.UnknownOnDescriptionOverrideChange(),
-				},
-				Description: `The description shown to requesters: ` + "`" + `description_override` + "`" + ` if set, otherwise the integration's own description. Read-only; set ` + "`" + `description_override` + "`" + ` instead.`,
-			},
-			"description_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `The description set in Lumos, kept across syncs. Null when none is set, and the entitlement shows its integration's description.`,
-			},
-			"entitlement_type_label": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-				},
-				Description: `Human-readable label for the entitlement's type (e.g. 'Role', 'License', 'Group').`,
-			},
 			"id": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-				},
-				Description: `The ID of this entitlement.`,
+				Computed:    true,
+				Description: `The entitlement's ID, which the ` + "`" + `lumos_entitlement` + "`" + ` data source and ` + "`" + `lumos_entitlement_appstore_settings` + "`" + ` take.`,
 			},
 			"integration_specific_id": schema.StringAttribute{
 				Required: true,
@@ -182,33 +65,6 @@ func (r *EntitlementImportResource) Schema(ctx context.Context, req resource.Sch
 				Validators: []validator.String{
 					stringvalidator.UTF8LengthAtLeast(1),
 				},
-			},
-			"label": schema.StringAttribute{
-				Computed:    true,
-				Description: `Human-readable label for the entitlement (e.g. a role or license name).`,
-			},
-			"provisioning_workflow": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `UUID of the bound workflow.`,
-					},
-				},
-				Description: `The entitlement's provisioning workflow. Returns {id} by default; expand with expand=provisioning_workflow for the full workflow.`,
-			},
-			"source": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-				},
-				Description: `How this entitlement was discovered. ` + "`" + `manual` + "`" + ` is created in Lumos; other values come from an upstream integration.`,
 			},
 		},
 	}
@@ -286,55 +142,11 @@ func (r *EntitlementImportResource) Create(ctx context.Context, req resource.Cre
 		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
 		return
 	}
-	if !(res.EntitlementOutput != nil) {
+	if !(res.EntitlementImportOutput != nil) {
 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
 		return
 	}
-	resp.Diagnostics.Append(data.RefreshFromSharedEntitlementOutput(ctx, res.EntitlementOutput)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	request1, request1Diags := data.ToOperationsGetEntitlementRequest(ctx)
-	resp.Diagnostics.Append(request1Diags...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	res1, err := r.client.Entitlements.GetEntitlement(ctx, *request1)
-	if err != nil {
-		resp.Diagnostics.AddError("failure to invoke API", redactSensitiveValues(ctx, err.Error()))
-		if res1 != nil && res1.RawResponse != nil {
-			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res1.RawResponse))
-		}
-		return
-	}
-	if res1 == nil {
-		resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res1))
-		return
-	}
-	if res1.StatusCode == 409 {
-		resp.Diagnostics.AddError(
-			"Resource Already Exists",
-			"When creating this resource, the API indicated that this resource already exists. You can bring the existing resource under management using Terraform import functionality or retry with a unique configuration.",
-		)
-		return
-	}
-	if res1.StatusCode != 200 {
-		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res1.StatusCode), debugResponse(res1.RawResponse))
-		return
-	}
-	if !(res1.EntitlementOutput != nil) {
-		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res1.RawResponse))
-		return
-	}
-	resp.Diagnostics.Append(data.RefreshFromSharedEntitlementOutput(ctx, res1.EntitlementOutput)...)
+	resp.Diagnostics.Append(data.RefreshFromSharedEntitlementImportOutput(ctx, res.EntitlementImportOutput)...)
 
 	if resp.Diagnostics.HasError() {
 		return
@@ -368,43 +180,7 @@ func (r *EntitlementImportResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 
-	ctx = withSensitiveValues(ctx, req.State)
-
-	request, requestDiags := data.ToOperationsGetEntitlementRequest(ctx)
-	resp.Diagnostics.Append(requestDiags...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	res, err := r.client.Entitlements.GetEntitlement(ctx, *request)
-	if err != nil {
-		resp.Diagnostics.AddError("failure to invoke API", redactSensitiveValues(ctx, err.Error()))
-		if res != nil && res.RawResponse != nil {
-			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
-		}
-		return
-	}
-	if res == nil {
-		resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res))
-		return
-	}
-	if res.StatusCode == 404 {
-		resp.State.RemoveResource(ctx)
-		return
-	}
-	if res.StatusCode != 200 {
-		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
-		return
-	}
-	if !(res.EntitlementOutput != nil) {
-		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
-		return
-	}
-	resp.Diagnostics.Append(data.RefreshFromSharedEntitlementOutput(ctx, res.EntitlementOutput)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
+	// Not Implemented; we rely entirely on CREATE API request response
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -452,5 +228,5 @@ func (r *EntitlementImportResource) Delete(ctx context.Context, req resource.Del
 }
 
 func (r *EntitlementImportResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), req.ID)...)
+	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource entitlement_import.")
 }

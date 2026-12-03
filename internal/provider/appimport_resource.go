@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -14,15 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-	custom_boolplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/boolplanmodifier"
-	speakeasy_boolplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/boolplanmodifier"
-	speakeasy_listplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/listplanmodifier"
-	speakeasy_mapplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/mapplanmodifier"
-	speakeasy_objectplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/objectplanmodifier"
-	speakeasy_setplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/setplanmodifier"
-	custom_stringplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/stringplanmodifier"
-	speakeasy_stringplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/stringplanmodifier"
-	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk"
 )
 
@@ -42,30 +32,9 @@ type AppImportResource struct {
 
 // AppImportResourceModel describes the resource data model.
 type AppImportResourceModel struct {
-	AppClassID                    types.String                                      `tfsdk:"app_class_id"`
-	ApprovalWorkflow              *tfTypes.EntitlementRefInput                      `tfsdk:"approval_workflow"`
-	AppstoreSettings              *tfTypes.AppstoreSettingsAppStoreSettingsResponse `tfsdk:"appstore_settings"`
-	Category                      types.String                                      `tfsdk:"category"`
-	CategoryOverride              types.String                                      `tfsdk:"category_override"`
-	CustomAttributes              map[string]tfTypes.CustomAttribute                `tfsdk:"custom_attributes"`
-	DefaultDeprovisioningWorkflow *tfTypes.EntitlementRefInput                      `tfsdk:"default_deprovisioning_workflow"`
-	DefaultProvisioningWorkflow   *tfTypes.EntitlementRefInput                      `tfsdk:"default_provisioning_workflow"`
-	Description                   types.String                                      `tfsdk:"description"`
-	DescriptionOverride           types.String                                      `tfsdk:"description_override"`
-	Disconnected                  types.Bool                                        `tfsdk:"disconnected"`
-	ID                            types.String                                      `tfsdk:"id"`
-	InstanceID                    types.String                                      `tfsdk:"instance_id"`
-	IntegrationSpecificID         types.String                                      `tfsdk:"integration_specific_id"`
-	Label                         types.String                                      `tfsdk:"label"`
-	LabelOverride                 types.String                                      `tfsdk:"label_override"`
-	LogoURL                       types.String                                      `tfsdk:"logo_url"`
-	LogoURLOverride               types.String                                      `tfsdk:"logo_url_override"`
-	PostApprovalMessage           types.String                                      `tfsdk:"post_approval_message"`
-	SourceAppID                   types.String                                      `tfsdk:"source_app_id"`
-	Status                        types.String                                      `tfsdk:"status"`
-	SyncStatus                    types.String                                      `tfsdk:"sync_status"`
-	WebsiteURL                    types.String                                      `tfsdk:"website_url"`
-	WebsiteURLOverride            types.String                                      `tfsdk:"website_url_override"`
+	ID                    types.String `tfsdk:"id"`
+	IntegrationSpecificID types.String `tfsdk:"integration_specific_id"`
+	SourceAppID           types.String `tfsdk:"source_app_id"`
 }
 
 func (r *AppImportResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -74,315 +43,11 @@ func (r *AppImportResource) Metadata(ctx context.Context, req resource.MetadataR
 
 func (r *AppImportResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A custom app, or a connected integration. App Store settings show here read-only; manage them with `lumos_app_appstore_settings`.",
+		MarkdownDescription: "Imports an app an Okta app manages, by the app's ID in Okta. Destroy only removes it from state.",
 		Attributes: map[string]schema.Attribute{
-			"app_class_id": schema.StringAttribute{
-				Computed:    true,
-				Description: `The catalog identifier of the underlying app (e.g. "github.com"). Custom apps return "custom".`,
-			},
-			"approval_workflow": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `UUID of the bound workflow.`,
-					},
-				},
-				Description: `The approval workflow for this app. Returns {id} by default; expand with expand=approval_workflow for the full workflow object. Omitted entirely if the caller lacks read access to approval workflow templates.`,
-			},
-			"appstore_settings": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"allow_multiple_permission_selection": schema.BoolAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Bool{
-							speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
-						},
-						Description: `When true, requesters may select more than one entitlement in a single request.`,
-					},
-					"allow_permission_selection": schema.BoolAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Bool{
-							speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
-						},
-						Description: `When true, requesters may select which entitlement to request. When false, the default entitlement is used automatically and only approvers can change it. An app that was never configured reports the value Lumos applies when validating its access requests, which may be false.`,
-					},
-					"allowed_requester_group_uuids": schema.SetAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Set{
-							speakeasy_setplanmodifier.SuppressDiff(speakeasy_setplanmodifier.ExplicitSuppress),
-						},
-						ElementType: types.StringType,
-						Description: `UUIDs of the groups whose members may request this app. Null means everyone in your organization can request the app.`,
-					},
-					"catalog_visibility": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.`,
-					},
-					"custom_intake_fields": schema.SetNestedAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Set{
-							speakeasy_setplanmodifier.SuppressDiff(speakeasy_setplanmodifier.ExplicitSuppress),
-						},
-						NestedObject: schema.NestedAttributeObject{
-							PlanModifiers: []planmodifier.Object{
-								speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-							},
-							Attributes: map[string]schema.Attribute{
-								"description": schema.StringAttribute{
-									Computed:    true,
-									Description: `Additional guidance shown alongside the prompt.`,
-								},
-								"dropdown_options": schema.ListAttribute{
-									Computed: true,
-									PlanModifiers: []planmodifier.List{
-										speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
-									},
-									ElementType: types.StringType,
-									Description: `Selectable options for this field. Present only when field_type is "dropdown".`,
-								},
-								"field_type": schema.StringAttribute{
-									Computed: true,
-									PlanModifiers: []planmodifier.String{
-										speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-									},
-								},
-								"is_required": schema.BoolAttribute{
-									Computed: true,
-									PlanModifiers: []planmodifier.Bool{
-										speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
-									},
-									Description: `Whether the requester must answer this field to submit a request.`,
-								},
-								"prompt": schema.StringAttribute{
-									Computed: true,
-									PlanModifiers: []planmodifier.String{
-										speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-									},
-									Description: `The question shown to the requester.`,
-								},
-								"reference_key": schema.StringAttribute{
-									Computed: true,
-									PlanModifiers: []planmodifier.String{
-										speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-									},
-									Description: `Stable identifier for this field. It is unique within the app and cannot be changed.`,
-								},
-							},
-						},
-						Description: `Custom form questions shown to requesters before they submit an access request. Null means no custom fields are configured.`,
-					},
-					"default_entitlement": schema.SingleNestedAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Object{
-							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-						},
-						Attributes: map[string]schema.Attribute{
-							"id": schema.StringAttribute{
-								Computed: true,
-								PlanModifiers: []planmodifier.String{
-									speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-								},
-								Description: `The UUID of the entitlement.`,
-							},
-						},
-						Description: `The entitlement pre-selected by default when a user opens the request form. Null means no default is set.`,
-					},
-					"in_app_store": schema.BoolAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Bool{
-							speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
-						},
-						Description: `Whether this app is listed in the AppStore catalog.`,
-					},
-					"redirect_url": schema.StringAttribute{
-						Computed:    true,
-						Description: `If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters.`,
-					},
-					"request_instructions": schema.StringAttribute{
-						Computed:    true,
-						Description: `Custom instructions shown to a requester when they open the access-request form. Null means no custom instructions are set.`,
-					},
-					"request_validation_webhook_uuid": schema.StringAttribute{
-						Computed:    true,
-						Description: `UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.`,
-					},
-					"time_based_access": schema.SingleNestedAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.Object{
-							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-						},
-						Attributes: map[string]schema.Attribute{
-							"default": schema.StringAttribute{
-								Computed:    true,
-								Description: `Label of the option pre-selected when a user opens the request form. Null means no option is pre-selected.`,
-							},
-							"options": schema.ListAttribute{
-								Computed: true,
-								PlanModifiers: []planmodifier.List{
-									speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
-								},
-								ElementType: types.StringType,
-								Description: `Labels of the time-based access options offered for this app. An empty list means the app uses the domain-level defaults.`,
-							},
-						},
-						Description: `Time-based access configuration for this app.`,
-					},
-				},
-				Description: `AppStore membership and settings. Present when the caller has read access to AppStore items. Returns {in_app_store} by default; expand with expand=appstore_settings for the full settings object.`,
-			},
-			"category": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.ShowsOverride(),
-				},
-				Description: `The category this app belongs to.`,
-			},
-			"category_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `The category set for this app in your organization, exactly as written. ` + "`" + `category` + "`" + ` shows it when set. Null when the app uses its default category. A custom app has no default category, so on one this is always the category it shows.`,
-			},
-			"custom_attributes": schema.MapNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Map{
-					speakeasy_mapplanmodifier.SuppressDiff(speakeasy_mapplanmodifier.ExplicitSuppress),
-				},
-				NestedObject: schema.NestedAttributeObject{
-					PlanModifiers: []planmodifier.Object{
-						speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-					},
-					Attributes: map[string]schema.Attribute{
-						"type": schema.StringAttribute{
-							Computed: true,
-							PlanModifiers: []planmodifier.String{
-								speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-							},
-							Description: `The type of custom attribute. Only text and user options are available today`,
-						},
-						"value": schema.SingleNestedAttribute{
-							Computed: true,
-							PlanModifiers: []planmodifier.Object{
-								speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-							},
-							Attributes: map[string]schema.Attribute{
-								"array_of_user": schema.ListNestedAttribute{
-									Computed: true,
-									NestedObject: schema.NestedAttributeObject{
-										Attributes: map[string]schema.Attribute{
-											"email": schema.StringAttribute{
-												Computed:    true,
-												Description: `The email of this user.`,
-											},
-											"family_name": schema.StringAttribute{
-												Computed:    true,
-												Description: `The family name of this user.`,
-											},
-											"given_name": schema.StringAttribute{
-												Computed:    true,
-												Description: `The given name of this user.`,
-											},
-											"id": schema.StringAttribute{
-												Computed:    true,
-												Description: `The ID of this user.`,
-											},
-											"status": schema.StringAttribute{
-												Computed:    true,
-												Description: `The status of this user.`,
-											},
-										},
-									},
-								},
-								"date_time": schema.StringAttribute{
-									Computed: true,
-								},
-								"integer": schema.Int64Attribute{
-									Computed: true,
-								},
-								"str": schema.StringAttribute{
-									Computed: true,
-								},
-							},
-							Description: `The value of the attribute for an individual Order`,
-						},
-					},
-				},
-				Description: `Custom attributes configured on this app, keyed by the attribute's name.`,
-			},
-			"default_deprovisioning_workflow": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `UUID of the bound workflow.`,
-					},
-				},
-				Description: `The default deprovisioning workflow for this app. Returns {id} by default; expand with expand=default_deprovisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows.`,
-			},
-			"default_provisioning_workflow": schema.SingleNestedAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Object{
-					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
-				},
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed: true,
-						PlanModifiers: []planmodifier.String{
-							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-						},
-						Description: `UUID of the bound workflow.`,
-					},
-				},
-				Description: `The default provisioning workflow for this app. Returns {id} by default; expand with expand=default_provisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows.`,
-			},
-			"description": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.ShowsOverride(),
-				},
-				Description: `A description of the app.`,
-			},
-			"description_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `The description set for this app in your organization, exactly as written. ` + "`" + `description` + "`" + ` shows it when set. Null when the app uses its default description. A custom app has no default description, so on one this is always the description it shows.`,
-			},
-			"disconnected": schema.BoolAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.Bool{
-					custom_boolplanmodifier.UnknownOnReconnect(),
-				},
-				Description: `Whether this app has been disconnected (its stored credentials removed via ` + "`" + `POST /v1/apps/{app_uuid}:disconnect` + "`" + `). A disconnected app is excluded from ` + "`" + `GET /v1/apps?disconnected=false` + "`" + `; reconnect it by sending credentials to ` + "`" + `PATCH /v1/apps/{app_uuid}` + "`" + `.`,
-			},
 			"id": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-				},
-				Description: `The unique identifier of the app.`,
-			},
-			"instance_id": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.UnknownOnReconnect(),
-				},
-				Description: `The app-instance identifier distinguishing multiple instances of the same app.`,
+				Computed:    true,
+				Description: `The app's ID, which the ` + "`" + `lumos_app` + "`" + ` data source and ` + "`" + `lumos_app_appstore_settings` + "`" + ` take.`,
 			},
 			"integration_specific_id": schema.StringAttribute{
 				Required: true,
@@ -394,63 +59,12 @@ func (r *AppImportResource) Schema(ctx context.Context, req resource.SchemaReque
 					stringvalidator.UTF8LengthAtLeast(1),
 				},
 			},
-			"label": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.ShowsOverride(),
-				},
-				Description: `The display name of the app.`,
-			},
-			"label_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `The display name set for this app in your organization, exactly as written. ` + "`" + `label` + "`" + ` shows it when set. Null when the app uses its default name. A custom app has no default name, so on one this is always the name it shows.`,
-			},
-			"logo_url": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.ShowsOverride(),
-				},
-				Description: `URL of the app logo image.`,
-			},
-			"logo_url_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `The logo URL set for this app in your organization, exactly as written. ` + "`" + `logo_url` + "`" + ` shows it when set. Null when the app uses its default logo.`,
-			},
-			"post_approval_message": schema.StringAttribute{
-				Computed:    true,
-				Description: `Custom message shown to the requester after their access request is approved. Omitted when none is set.`,
-			},
 			"source_app_id": schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplaceIfConfigured(),
 				},
 				Description: `The ID of the Okta app in Lumos that manages the app to import. Requires replacement if changed.`,
-			},
-			"status": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-				},
-				Description: `The lifecycle status of this app. One of ` + "`" + `discovered` + "`" + `, ` + "`" + `in-review` + "`" + `, ` + "`" + `needs-review` + "`" + `, ` + "`" + `approved` + "`" + `, ` + "`" + `blocklisted` + "`" + `, ` + "`" + `deprecated` + "`" + `.`,
-			},
-			"sync_status": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.UnknownOnReconnect(),
-				},
-				Description: `The state of this app's most recent sync: ` + "`" + `syncing` + "`" + ` while one is running, ` + "`" + `success` + "`" + ` or ` + "`" + `failed` + "`" + ` once it finished. Omitted when no sync result is recorded — the app has never synced, or was disconnected.`,
-			},
-			"website_url": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					custom_stringplanmodifier.ShowsOverride(),
-				},
-				Description: `URL of the app's official website.`,
-			},
-			"website_url_override": schema.StringAttribute{
-				Computed:    true,
-				Description: `The website URL set for this app in your organization, exactly as written. ` + "`" + `website_url` + "`" + ` shows it when set. Null when the app uses its default website, if any.`,
 			},
 		},
 	}
@@ -528,55 +142,11 @@ func (r *AppImportResource) Create(ctx context.Context, req resource.CreateReque
 		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
 		return
 	}
-	if !(res.AppResponse != nil) {
+	if !(res.AppImportOutput != nil) {
 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
 		return
 	}
-	resp.Diagnostics.Append(data.RefreshFromSharedAppResponse(ctx, res.AppResponse)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	request1, request1Diags := data.ToOperationsV1GetAppRequest(ctx)
-	resp.Diagnostics.Append(request1Diags...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	res1, err := r.client.Apps.V1GetApp(ctx, *request1)
-	if err != nil {
-		resp.Diagnostics.AddError("failure to invoke API", redactSensitiveValues(ctx, err.Error()))
-		if res1 != nil && res1.RawResponse != nil {
-			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res1.RawResponse))
-		}
-		return
-	}
-	if res1 == nil {
-		resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res1))
-		return
-	}
-	if res1.StatusCode == 409 {
-		resp.Diagnostics.AddError(
-			"Resource Already Exists",
-			"When creating this resource, the API indicated that this resource already exists. You can bring the existing resource under management using Terraform import functionality or retry with a unique configuration.",
-		)
-		return
-	}
-	if res1.StatusCode != 200 {
-		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res1.StatusCode), debugResponse(res1.RawResponse))
-		return
-	}
-	if !(res1.AppResponse != nil) {
-		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res1.RawResponse))
-		return
-	}
-	resp.Diagnostics.Append(data.RefreshFromSharedAppResponse(ctx, res1.AppResponse)...)
+	resp.Diagnostics.Append(data.RefreshFromSharedAppImportOutput(ctx, res.AppImportOutput)...)
 
 	if resp.Diagnostics.HasError() {
 		return
@@ -610,43 +180,7 @@ func (r *AppImportResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	ctx = withSensitiveValues(ctx, req.State)
-
-	request, requestDiags := data.ToOperationsV1GetAppRequest(ctx)
-	resp.Diagnostics.Append(requestDiags...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	res, err := r.client.Apps.V1GetApp(ctx, *request)
-	if err != nil {
-		resp.Diagnostics.AddError("failure to invoke API", redactSensitiveValues(ctx, err.Error()))
-		if res != nil && res.RawResponse != nil {
-			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
-		}
-		return
-	}
-	if res == nil {
-		resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res))
-		return
-	}
-	if res.StatusCode == 404 {
-		resp.State.RemoveResource(ctx)
-		return
-	}
-	if res.StatusCode != 200 {
-		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
-		return
-	}
-	if !(res.AppResponse != nil) {
-		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
-		return
-	}
-	resp.Diagnostics.Append(data.RefreshFromSharedAppResponse(ctx, res.AppResponse)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
+	// Not Implemented; we rely entirely on CREATE API request response
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -694,5 +228,5 @@ func (r *AppImportResource) Delete(ctx context.Context, req resource.DeleteReque
 }
 
 func (r *AppImportResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), req.ID)...)
+	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource app_import.")
 }

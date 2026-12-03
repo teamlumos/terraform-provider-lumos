@@ -5572,12 +5572,12 @@ func (s *Apps) V1ImportApp(ctx context.Context, request shared.AppImportInput, o
 				return nil, err
 			}
 
-			var out shared.AppResponse
+			var out shared.AppImportOutput
 			if err := utils.UnmarshalJsonFromResponseBody(bytes.NewBuffer(rawBody), &out, ""); err != nil {
 				return nil, err
 			}
 
-			res.AppResponse = &out
+			res.AppImportOutput = &out
 		default:
 			rawBody, err := utils.ConsumeRawBody(httpRes)
 			if err != nil {
