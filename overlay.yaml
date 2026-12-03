@@ -904,6 +904,9 @@ actions:
   - target: $["components"]["schemas"]["AccessPolicyOutput"]["properties"]["owners"]
     update:
       x-speakeasy-terraform-ignore: true
+  - target: $["components"]["schemas"]["AccessPolicyCreateInput"]["properties"]["owners"]
+    update:
+      x-speakeasy-terraform-ignore: true
   - target: $["paths"]["/v1/access-policies","/v1/access-policies/{access_policy_id}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
@@ -917,7 +920,7 @@ actions:
     update:
       required: ["id"]
   # The API doesn't keep the order of apps or entitlements.
-  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyOutput"]["properties"]["apps"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput","AccessPolicyOutput"]["properties"]["apps"]
     update:
       format: set
   - target: $["components"]["schemas"]["AccessPolicyAppOutput"]["properties"]["entitlements"]
@@ -951,7 +954,7 @@ actions:
       x-speakeasy-param-suppress-computed-diff: true
   # Set in the config or not at all: an everyone policy has none, and
   # removing it from the config must not send the previous one.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["access_condition"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["access_condition"]
     update:
       x-speakeasy-type-override: any
       x-speakeasy-param-computed: false
@@ -962,12 +965,12 @@ actions:
   # is_everyone_condition = true, or with neither, so the plan fails instead
   # of the apply. is_everyone_condition = false next to an access_condition
   # is valid, which ConflictsWith can't express.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["is_everyone_condition"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["is_everyone_condition"]
     update:
       x-speakeasy-plan-validators: EveryoneOrCondition
   # The spec's descriptions tell API callers what to send; these say what a
   # config sets.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]
     update:
       is_everyone_condition:
         description: >-
@@ -991,16 +994,16 @@ actions:
   # status and is_enabled always have a value, and a policy has no "unset"
   # one to clear them to, so the config must set them. The spec lets a PUT
   # send null for "unchanged", and a nullable property isn't made required.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["status","is_enabled"]["anyOf"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["status","is_enabled"]["anyOf"]
     remove: true
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["status"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["status"]
     update:
       type: string
       enum: [draft, published]
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["is_enabled"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["is_enabled"]
     update:
       type: boolean
-  - target: $["components"]["schemas"]["AccessPolicyInput"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]
     update:
       required: [name, business_justification, apps, status, is_enabled]
 
