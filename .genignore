@@ -79,3 +79,5 @@ internal/planmodifiers/stringplanmodifier/legacy_webhook_follows_condition.go
 internal/planmodifiers/stringplanmodifier/eligibility_pair_test.go
 internal/planmodifiers/objectplanmodifier/condition_follows_legacy_webhook.go
 internal/planmodifiers/objectplanmodifier/condition_follows_legacy_webhook_test.go
+internal/sdk/internal/hooks/eligibility_body.go
+internal/sdk/internal/hooks/eligibility_body_test.go

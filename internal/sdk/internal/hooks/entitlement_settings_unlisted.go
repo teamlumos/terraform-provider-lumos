@@ -41,7 +41,7 @@ func (entitlementSettingsUnlisted) AfterSuccess(hookCtx AfterSuccessContext, res
 	var entitlement struct {
 		AppID string `json:"app_id"`
 	}
-	found, err := entitlementSettingsLookup(hookCtx, res.Request, base+"/v1/entitlements/"+entitlementID, &entitlement)
+	found, err := settingsLookup(hookCtx.HookContext, res.Request, base+"/v1/entitlements/"+entitlementID, &entitlement)
 	if err != nil {
 		return nil, fmt.Errorf("entitlement %s: its App Store settings read back 404, and reading the entitlement to check its app failed: %w", entitlementID, err)
 	}
@@ -52,7 +52,7 @@ func (entitlementSettingsUnlisted) AfterSuccess(hookCtx AfterSuccessContext, res
 	var app struct {
 		InAppStore *bool `json:"in_app_store"`
 	}
-	found, err = entitlementSettingsLookup(hookCtx, res.Request, base+"/v1/apps/"+entitlement.AppID+"/appstore-settings", &app)
+	found, err = settingsLookup(hookCtx.HookContext, res.Request, base+"/v1/apps/"+entitlement.AppID+"/appstore-settings", &app)
 	if err != nil {
 		return nil, fmt.Errorf("entitlement %s: its App Store settings read back 404, and reading its app's (%s) App Store settings failed: %w", entitlementID, entitlement.AppID, err)
 	}
@@ -71,9 +71,10 @@ func (entitlementSettingsUnlisted) AfterSuccess(hookCtx AfterSuccessContext, res
 	return nil, fmt.Errorf("entitlement %s: the entitlement's app (%s) isn't in the App Store: list the app again, or stop managing this resource with a removed block that sets destroy = false", entitlementID, entitlement.AppID)
 }
 
-// entitlementSettingsLookup GETs path on the settings read's server with the
-// same credentials, decoding a 200 into out. It reports false for a 404.
-func entitlementSettingsLookup(hookCtx AfterSuccessContext, settingsReq *http.Request, path string, out any) (bool, error) {
+// settingsLookup GETs path on the server of settingsReq, an App Store
+// settings request, with the same credentials, decoding a 200 into out. It
+// reports false for a 404.
+func settingsLookup(hookCtx HookContext, settingsReq *http.Request, path string, out any) (bool, error) {
 	u := *settingsReq.URL
 	u.Path, u.RawPath, u.RawQuery = path, "", ""
 	req, err := http.NewRequestWithContext(hookCtx.Context, http.MethodGet, u.String(), nil)
