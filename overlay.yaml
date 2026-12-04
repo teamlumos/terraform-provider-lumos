@@ -270,10 +270,14 @@ actions:
   # A lumos_app update can't change these, so a plan keeps their current
   # values instead of showing them as known after apply. The slots and
   # appstore_settings change only through their own resources, and custom
-  # attributes only outside Terraform.
-  - target: $["components"]["schemas"]["AppResponse"]["properties"]["id","status","appstore_settings","approval_workflow","default_provisioning_workflow","default_deprovisioning_workflow","custom_attributes"]
+  # attributes and ignored only outside Terraform.
+  - target: $["components"]["schemas"]["AppResponse"]["properties"]["id","status","appstore_settings","approval_workflow","default_provisioning_workflow","default_deprovisioning_workflow","custom_attributes","ignored"]
     update:
       x-speakeasy-param-suppress-computed-diff: true
+  # A default fills every plan with that value, so an app an admin ignored
+  # would plan a change to false on every run.
+  - target: $["components"]["schemas"]["AppResponse"]["properties"]["ignored"]["default"]
+    remove: true
   # These change only when an update reconnects the integration. Updates
   # send auth, settings and version only when one of them changed or the
   # app is disconnected, so only those updates reconnect. A disconnected
@@ -568,7 +572,7 @@ actions:
   # An update only renames and sets the description and approval message, so
   # a plan keeps the current value of everything else instead of showing it
   # as known after apply.
-  - target: $["components"]["schemas"]["EntitlementOutput"]["properties"]["id","app_id","entitlement_type_label","source","approval_workflow_override","provisioning_workflow","deprovisioning_workflow","appstore_settings"]
+  - target: $["components"]["schemas"]["EntitlementOutput"]["properties"]["id","app_id","entitlement_type_label","source","approval_workflow_override","provisioning_workflow","deprovisioning_workflow","appstore_settings","unique_identifier"]
     update:
       x-speakeasy-param-suppress-computed-diff: true
   # description is what requesters see: description_override if set,
