@@ -103,7 +103,10 @@ resource "lumos_entitlement" "test" {
 // apps) with the token's user as its admin, creates an entitlement on it, and manages that entitlement's App
 // Store settings. GROUP_ID adds a group override, which is then omitted to
 // go back to inheriting the app's groups, and LUMOS_TEST_TBA_LABEL adds a
-// time-based access override. The app is left unlisted, as
+// time-based access override. The eligibility overrides go through their
+// three states: overriding with a condition and message, overriding with no
+// condition ({}), and inheriting. They need request eligibility enabled for
+// the test's organization. The app is left unlisted, as
 // TestAccAppStoreListing leaves it.
 func TestAccEntitlementAppStoreSettings(t *testing.T) {
 	appID := testAccOptionalEnv(t, "LUMOS_TEST_APPSTORE_APP_ID")
@@ -111,14 +114,14 @@ func TestAccEntitlementAppStoreSettings(t *testing.T) {
 	tbaLabel := os.Getenv("LUMOS_TEST_TBA_LABEL")
 	label := "tf-acc-" + acctest.RandString(8)
 
-	config := func(label string, visible bool, groups []string) string {
-		override := ""
+	config := func(label string, visible bool, groups []string, eligibility string) string {
+		override := eligibility
 		if groups != nil {
 			quoted := make([]string, len(groups))
 			for i, g := range groups {
 				quoted[i] = fmt.Sprintf("%q", g)
 			}
-			override = fmt.Sprintf("allowed_requester_group_uuids_override = [%s]", strings.Join(quoted, ", "))
+			override += fmt.Sprintf("\n  allowed_requester_group_uuids_override = [%s]", strings.Join(quoted, ", "))
 		}
 		if tbaLabel != "" {
 			override += fmt.Sprintf("\n  time_based_access_override = {\n    options = [%q]\n  }", tbaLabel)
@@ -152,17 +155,25 @@ resource "lumos_entitlement_appstore_settings" "test" {
 		groups = []string{groupID}
 	}
 
+	overridden := "eligibility_condition_override = {\n    " + testAccEligibilityCondition("condition") + "\n  }\n" +
+		"  eligibility_client_message_override = {\n    client_message = \"Set by an acceptance test.\"\n  }"
+	const noCondition = "eligibility_condition_override = {}"
+	const addr = "lumos_entitlement_appstore_settings.test"
+
 	renamed := label + "-renamed"
 	steps := []resource.TestStep{
 		{
-			Config: config(label, true, groups),
+			Config: config(label, true, groups, overridden),
 			Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckResourceAttr("lumos_entitlement_appstore_settings.test", "visible_in_appstore", "true"),
 				resource.TestCheckResourceAttrPair("lumos_entitlement_appstore_settings.test", "entitlement_id", "lumos_entitlement.test", "id"),
+				resource.TestCheckResourceAttrSet(addr, "eligibility_condition_override.condition"),
+				resource.TestCheckResourceAttr(addr, "eligibility_client_message_override.client_message", "Set by an acceptance test."),
+				resource.TestCheckNoResourceAttr(addr, "request_validation_webhook_uuid"),
 			),
 		},
 		{
-			Config: config(label, false, groups),
+			Config: config(label, false, groups, overridden),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					expectOnlyAttributesChange("lumos_entitlement_appstore_settings.test", "visible_in_appstore"),
@@ -174,13 +185,40 @@ resource "lumos_entitlement_appstore_settings" "test" {
 			// Renaming an entitlement whose app is in the App Store must plan
 			// only the label, including nothing in its read-only
 			// appstore_settings (GOV-4388).
-			Config: config(renamed, false, groups),
+			Config: config(renamed, false, groups, overridden),
 			ConfigPlanChecks: resource.ConfigPlanChecks{
 				PreApply: []plancheck.PlanCheck{
 					expectOnlyAttributesChange("lumos_entitlement.test", "label"),
 				},
 			},
 			Check: resource.TestCheckResourceAttr("lumos_entitlement.test", "label", renamed),
+		},
+		{
+			// {} keeps the override on with no condition; the omitted
+			// message override goes back to inheriting. The webhook is
+			// unknown until the API derives it from the new condition.
+			Config: config(renamed, false, groups, noCondition),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					expectOnlyAttributesChange(addr, "eligibility_condition_override", "eligibility_client_message_override", "request_validation_webhook_uuid"),
+				},
+			},
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckNoResourceAttr(addr, "eligibility_condition_override.condition"),
+				resource.TestCheckNoResourceAttr(addr, "eligibility_client_message_override"),
+			),
+		},
+		{
+			// Omitted, the condition override goes back to inheriting, which
+			// is a change from {}: the read must not turn {} into null.
+			Config: config(renamed, false, groups, ""),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction(addr, plancheck.ResourceActionUpdate),
+					expectOnlyAttributesChange(addr, "eligibility_condition_override"),
+				},
+			},
+			Check: resource.TestCheckNoResourceAttr(addr, "eligibility_condition_override"),
 		},
 	}
 	if groupID != "" {
@@ -189,7 +227,7 @@ resource "lumos_entitlement_appstore_settings" "test" {
 		)
 		steps = append(steps, resource.TestStep{
 			// Omitted, the override goes back to inheriting the app's groups.
-			Config: config(renamed, false, nil),
+			Config: config(renamed, false, nil, ""),
 			Check:  resource.TestCheckNoResourceAttr("lumos_entitlement_appstore_settings.test", "allowed_requester_group_uuids_override"),
 		})
 	}
