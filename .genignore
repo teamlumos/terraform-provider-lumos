@@ -73,3 +73,9 @@ internal/sdk/internal/hooks/approval_chain_kept_test.go
 internal/provider/app_credentials.go
 internal/planmodifiers/utils/reconnect_test.go
 examples/provider/provider.tf
+internal/planmodifiers/utils/eligibility.go
+internal/planmodifiers/stringplanmodifier/condition_follows_legacy_webhook.go
+internal/planmodifiers/stringplanmodifier/legacy_webhook_follows_condition.go
+internal/planmodifiers/stringplanmodifier/eligibility_pair_test.go
+internal/planmodifiers/objectplanmodifier/condition_follows_legacy_webhook.go
+internal/planmodifiers/objectplanmodifier/condition_follows_legacy_webhook_test.go
