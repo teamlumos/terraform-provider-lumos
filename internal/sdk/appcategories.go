@@ -25,7 +25,7 @@ import (
 // `GET /v1/app-categories` lists them as `{label}` objects.
 //
 // A `label` is the exact value to send as `category` to `POST /v1/apps` and
-// `PATCH /v1/apps/{app_uuid}`. It is also the value the app read endpoints report. Read the list
+// `PATCH /v1/apps/{app_id}`. It is also the value the app read endpoints report. Read the list
 // instead of hard-coding it.
 type AppCategories struct {
 	rootSDK          *Lumos

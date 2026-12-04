@@ -4,7 +4,7 @@ package shared
 
 // OutputParameterSchema - Schema for one output that a workflow step produces.
 type OutputParameterSchema struct {
-	// The namespaced reference to this output, for example 'createApp.id'. A downstream step's inputs can use this reference.
+	// The output's key, for example 'createApp.id'. A downstream step's inputs reference it as 'steps.' followed by the key, for example 'steps.createApp.id'.
 	Key string `json:"key"`
 	// The type of the output value.
 	Type string `json:"type"`

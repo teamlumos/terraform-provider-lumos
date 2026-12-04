@@ -36,4 +36,8 @@ Read-Only:
 - `description` (String) The description of this inline webhook.
 - `id` (String) The ID of this inline webhook.
 - `name` (String) The name of this inline webhook.
+- `returned_fields` (Attributes) The fields of a provisioning webhook's response `data` object that later workflow steps can reference, as a JSON Schema object whose `properties` name each field and its type (`string`, `number` or `boolean`). A workflow references a field as `steps.<step label>.<field>`. Null when the webhook declares none. (see [below for nested schema](#nestedatt--inline_webhooks--returned_fields))
 - `type` (String) What this inline webhook is wired into.
+
+<a id="nestedatt--inline_webhooks--returned_fields"></a>
+### Nested Schema for `inline_webhooks.returned_fields`

@@ -77,17 +77,28 @@ type Lumos struct {
 	// An access review is a campaign that reviews who has access to what across your connected apps.
 	// Each app in a campaign is an app review.
 	//
-	// v1 has two access-review endpoints so far, both scoped to one app review:
-	//
-	// - `GET /v1/access-reviews/{review_uuid}/apps/{app_review_uuid}/subject-filters` lists the fields
-	//   you can filter the app review's subjects on. Each field comes with the operators it supports
-	//   and, when it has a fixed set of values, the values it accepts.
-	// - `POST /v1/access-reviews/{review_uuid}/apps/{app_review_uuid}:sync` runs the app review's data
-	//   import, optionally with new scope filters. It returns 202 with an operation. Poll
+	// - `GET /v1/access-reviews` lists your organization's access reviews, newest first, and
+	//   `GET /v1/access-reviews/{access_review_id}` reads one. Send `expand=apps` to include each
+	//   access review's app reviews, and `expand=owners` to include the users and groups that own it.
+	// - `POST /v1/access-reviews` creates an access review with the apps it reviews and its owners, and
+	//   `POST /v1/access-reviews/{access_review_id}/apps` adds apps to one. Both return 202 with an
+	//   operation that finishes when every app review has imported its accounts and entitlements. If
+	//   any app can't be added, nothing is written.
+	// - `PATCH /v1/access-reviews/{access_review_id}` updates an access review, its owners and the
+	//   settings of its app reviews, and `DELETE` on the same path deletes it.
+	//   `DELETE /v1/access-reviews/{access_review_id}/apps/{app_review_id}` removes one app review.
+	// - `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/subject-filters` lists the
+	//   fields you can filter the app review's subjects on. Each field comes with the operators it
+	//   supports and, when it has a fixed set of values, the values it accepts.
+	// - `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists the
+	//   fields you can scope an existing app review by, for the `filters` of its `:sync`. Each app
+	//   review reads back its `filters` in the same shape.
+	// - `GET /v1/apps/{app_id}/access-review-scope-filters` lists the fields you can scope an app by
+	//   before it is put under review, for the `filters` of each app you create an access review with
+	//   or add to one.
+	// - `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync` runs the app review's
+	//   data import, optionally with new scope filters. It returns 202 with an operation. Poll
 	//   `GET /v1/operations/{operation_id}` until `done` is true.
-	//
-	// You can't create, list, or update campaigns in v1 yet. Lumos enables these endpoints per
-	// organization, separately from the rest of v1, so contact your Lumos representative to turn them on.
 	//
 	AccessReviews *AccessReviews
 	// An account is a person's presence inside a connected app. Accounts arrive through sync; you cannot
@@ -109,7 +120,7 @@ type Lumos struct {
 	// `GET /v1/app-categories` lists them as `{label}` objects.
 	//
 	// A `label` is the exact value to send as `category` to `POST /v1/apps` and
-	// `PATCH /v1/apps/{app_uuid}`. It is also the value the app read endpoints report. Read the list
+	// `PATCH /v1/apps/{app_id}`. It is also the value the app read endpoints report. Read the list
 	// instead of hard-coding it.
 	//
 	AppCategories *AppCategories
@@ -122,17 +133,17 @@ type Lumos struct {
 	//    keys the integration expects.
 	// 2. `POST /v1/apps` with those credentials. Apps whose credentials validate right away connect, and
 	//    their first sync waits for an admin to review match rules. It starts from the Lumos UI, or from
-	//    `POST /v1/apps/{app_uuid}:sync` with `skip_first_sync_review: true`. Apps that need browser
+	//    `POST /v1/apps/{app_id}:sync` with `skip_first_sync_review: true`. Apps that need browser
 	//    consent are finished in the Lumos UI.
-	// 3. `GET /v1/apps/{app_uuid}` to follow the first sync. `sync_status` shows the state of the
-	//    app's most recent sync. A sync started with `POST /v1/apps/{app_uuid}:sync` also returns an
+	// 3. `GET /v1/apps/{app_id}` to follow the first sync. `sync_status` shows the state of the
+	//    app's most recent sync. A sync started with `POST /v1/apps/{app_id}:sync` also returns an
 	//    operation, which you poll with `GET /v1/operations/{operation_id}`.
-	// 4. `POST /v1/apps/{app_uuid}:sync` to resync later. Only one sync runs per app at a time, so a
+	// 4. `POST /v1/apps/{app_id}:sync` to resync later. Only one sync runs per app at a time, so a
 	//    second request while one is in flight returns 409.
 	//
-	// Rotate credentials with `PATCH /v1/apps/{app_uuid}`, which also updates an app's metadata.
-	// `POST /v1/apps/{app_uuid}:disconnect` drops the stored credentials and returns the app to a
-	// connectable state; `DELETE /v1/apps/{app_uuid}` removes the app outright.
+	// Rotate credentials with `PATCH /v1/apps/{app_id}`, which also updates an app's metadata.
+	// `POST /v1/apps/{app_id}:disconnect` drops the stored credentials and returns the app to a
+	// connectable state; `DELETE /v1/apps/{app_id}` removes the app outright.
 	//
 	// ### Reading apps
 	//
@@ -156,7 +167,7 @@ type Lumos struct {
 	// another access right. Accounts hold entitlements.
 	//
 	// - `POST /v1/entitlements` creates a requestable entitlement on an app.
-	// - `GET /v1/apps/{app_uuid}/entitlements` lists the entitlements on one app.
+	// - `GET /v1/apps/{app_id}/entitlements` lists the entitlements on one app.
 	// - `GET /v1/entitlements/{entitlement_uuid}/accounts` lists who currently holds one.
 	// - `PATCH /v1/entitlements/{entitlement_uuid}` updates its `label`, `description`, and
 	//   `custom_approval_message_override`. Sending any other field returns 400.
@@ -213,17 +224,34 @@ type Lumos struct {
 	// Pages here are small: `page_size` defaults to 10 and is clamped to 25.
 	//
 	Knowledge *Knowledge
+	// Skills are instructions an agent can load and follow, such as how to set up an app or review
+	// access policies. Your organization's own skills appear alongside skills Lumos provides to every
+	// organization (`is_default` is `true` for those).
+	//
+	// The list returns each skill's files unless you send `include_files=false`, and
+	// `GET /v1/knowledge/skills/{title}` returns one skill's files: its instructions in `SKILL.md` plus
+	// any references it points to by relative path. Some Lumos-provided skills keep their
+	// instructions internal and return a summary of what they do instead. A skill your organization
+	// has switched off is still returned, with `is_enabled` false; don't run it.
+	//
+	// Narrow the list with `filters`, a JSON array of `{field, operator, values}` over `title`,
+	// `is_enabled` and `is_default`. `title_search`, `enabled_state` and `is_default` are shorthands
+	// for the same filters.
+	//
+	// Pages here are small: `page_size` defaults to 10 and is clamped to 25.
+	//
+	Skills *Skills
 	// A workflow is a reusable definition of the steps Lumos runs to approve a request, provision access,
 	// or deprovision it. Create the definition here, then bind it to an app or an entitlement through
 	// their own workflow endpoints.
 	//
 	// ### Building one
 	//
-	// 1. `GET /v1/workflow-steps?app_id={app_uuid}&type={workflow type}` to discover the steps available
+	// 1. `GET /v1/workflow-steps?app_id={app_id}&type={workflow type}` to discover the steps available
 	//    for that app in the type of workflow you will create, each with the input schema it accepts.
 	//    Without `type`, it lists only the steps every workflow type accepts.
 	// 2. `POST /v1/workflows` with the steps you want.
-	// 3. Bind it, for example with `PUT /v1/apps/{app_uuid}/default-provisioning-workflow`.
+	// 3. Bind it, for example with `PUT /v1/apps/{app_id}/default-provisioning-workflow`.
 	//
 	// `type` and `app_id` are fixed at creation. `PUT /v1/workflows/{workflow_id}` returns 400 for a
 	// change to either.
@@ -243,9 +271,9 @@ type Lumos struct {
 	// supplies it. Narrow the list with `source_type` to tell attributes synced from an app apart from
 	// ones your team created, or with `app_id` to see only what a single app supplies.
 	//
-	// `GET /v1/custom-attribute-definitions/{id}` reads one definition by its `id`, and
-	// `GET /v1/custom-attribute-definitions/{id}/configs` lists the configs behind it, highest priority
-	// first.
+	// `GET /v1/custom-attribute-definitions/{definition_id}` reads one definition by its `id`, and
+	// `GET /v1/custom-attribute-definitions/{definition_id}/configs` lists the configs behind it,
+	// highest priority first.
 	//
 	CustomAttributeDefinitions *CustomAttributeDefinitions
 	// An integration is a service Lumos knows how to connect to, identified by an `app_class_id` such as
@@ -281,9 +309,11 @@ type Lumos struct {
 	// An operation tracks work that continues after the request that started it has returned. These
 	// endpoints start such work and respond with 202 and an operation:
 	//
-	// - `POST /v1/apps/{app_uuid}:sync`
+	// - `POST /v1/apps/{app_id}:sync`
 	// - `POST /v1/accounts:upload`
-	// - `POST /v1/access-reviews/{review_uuid}/apps/{app_review_uuid}:sync`
+	// - `POST /v1/access-reviews`
+	// - `POST /v1/access-reviews/{access_review_id}/apps`
+	// - `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`
 	//
 	// Poll `GET /v1/operations/{operation_id}` until `done` is true. While `done` is false, neither
 	// `result` nor `error` is set. Once `done` is true, exactly one of them is.
@@ -294,16 +324,13 @@ type Lumos struct {
 	Operations *Operations
 	// A pre-approval rule pre-approves matching access requests for an app.
 	//
-	// - `GET /v1/apps/{app_uuid}/pre-approval-rules` lists an app's rules, and `POST` on the same path
+	// - `GET /v1/apps/{app_id}/pre-approval-rules` lists an app's rules, and `POST` on the same path
 	//   creates one.
-	// - `GET`, `PATCH`, and `DELETE` on `/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}`
+	// - `GET`, `PATCH`, and `DELETE` on `/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}`
 	//   read, update, and delete one.
 	//
 	// If the app has been merged into another app, these endpoints work on the rules of the app it was
 	// merged into.
-	//
-	// Lumos enables condition-based pre-approval rules per organization, separately from the rest of v1,
-	// so contact your Lumos representative to turn them on.
 	//
 	PreApprovalRules *PreApprovalRules
 	// A task is work Lumos assigns to a person or group, such as approving an access request or
@@ -341,11 +368,11 @@ type Lumos struct {
 	//
 	// - `POST /v1/lifecycle-management/user-offboardings` starts an offboarding now, or at
 	//   `scheduled_at` when you send a future time.
+	// - `GET /v1/lifecycle-management/user-offboardings` lists offboardings, newest first. Pass
+	//   `filters` to narrow the list, for example to one user's offboardings.
 	// - `GET /v1/lifecycle-management/user-offboardings/{user_offboarding_id}` reads one.
-	// - `POST /v1/lifecycle-management/user-offboardings/{user_offboarding_id}:cancel` cancels one that
-	//   is scheduled or in progress.
-	//
-	// There is no list endpoint, so keep the `id` that create returns.
+	// - `POST /v1/lifecycle-management/user-offboardings/{user_offboarding_id}:cancel` cancels one whose
+	//   `status` is `scheduled` or `in-progress`.
 	//
 	// `workflow_config_id` names an offboarding workflow configuration, not a workflow from
 	// `/v1/workflows`. Omit it to use the configuration your organization has selected for automatic
@@ -446,10 +473,10 @@ func WithTimeout(timeout time.Duration) SDKOption {
 // New creates a new instance of the SDK with the provided options
 func New(opts ...SDKOption) *Lumos {
 	sdk := &Lumos{
-		SDKVersion: "1.0.0",
+		SDKVersion: "1.0.1",
 		sdkConfiguration: config.SDKConfiguration{
-			UserAgent:         "speakeasy-sdk/terraform 1.0.0 2.943.0 0.1.0 github.com/teamlumos/terraform-provider-lumos/internal/sdk",
-			SDKVersion:        "1.0.0",
+			UserAgent:         "speakeasy-sdk/terraform 1.0.1 2.943.0 0.1.0 github.com/teamlumos/terraform-provider-lumos/internal/sdk",
+			SDKVersion:        "1.0.1",
 			GenVersion:        "2.943.0",
 			OpenAPIDocVersion: "0.1.0",
 			ServerList:        ServerList,
@@ -484,6 +511,7 @@ func New(opts ...SDKOption) *Lumos {
 	sdk.IdentityEvents = newIdentityEvents(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.InlineWebhooks = newInlineWebhooks(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Knowledge = newKnowledge(sdk, sdk.sdkConfiguration, sdk.hooks)
+	sdk.Skills = newSkills(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Workflows = newWorkflows(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.CustomAttributeDefinitions = newCustomAttributeDefinitions(sdk, sdk.sdkConfiguration, sdk.hooks)
 	sdk.Integrations = newIntegrations(sdk, sdk.sdkConfiguration, sdk.hooks)

@@ -59,6 +59,10 @@ func (r *InlineWebhooksDataSource) Schema(ctx context.Context, req datasource.Sc
 							Computed:    true,
 							Description: `The name of this inline webhook.`,
 						},
+						"returned_fields": schema.SingleNestedAttribute{
+							Computed:    true,
+							Description: `The fields of a provisioning webhook's response ` + "`" + `data` + "`" + ` object that later workflow steps can reference, as a JSON Schema object whose ` + "`" + `properties` + "`" + ` name each field and its type (` + "`" + `string` + "`" + `, ` + "`" + `number` + "`" + ` or ` + "`" + `boolean` + "`" + `). A workflow references a field as ` + "`" + `steps.<step label>.<field>` + "`" + `. Null when the webhook declares none.`,
+						},
 						"type": schema.StringAttribute{
 							Computed:    true,
 							Description: `What this inline webhook is wired into.`,

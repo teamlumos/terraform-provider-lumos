@@ -10,15 +10,15 @@ import (
 
 type TriggerAppSyncV1Request struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppUUID          string                  `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID            string                  `pathParam:"style=simple,explode=false,name=app_id"`
 	TriggerSyncInput shared.TriggerSyncInput `request:"mediaType=application/json"`
 }
 
-func (t *TriggerAppSyncV1Request) GetAppUUID() string {
+func (t *TriggerAppSyncV1Request) GetAppID() string {
 	if t == nil {
 		return ""
 	}
-	return t.AppUUID
+	return t.AppID
 }
 
 func (t *TriggerAppSyncV1Request) GetTriggerSyncInput() shared.TriggerSyncInput {

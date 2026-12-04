@@ -25,7 +25,7 @@ import (
 // another access right. Accounts hold entitlements.
 //
 //   - `POST /v1/entitlements` creates a requestable entitlement on an app.
-//   - `GET /v1/apps/{app_uuid}/entitlements` lists the entitlements on one app.
+//   - `GET /v1/apps/{app_id}/entitlements` lists the entitlements on one app.
 //   - `GET /v1/entitlements/{entitlement_uuid}/accounts` lists who currently holds one.
 //   - `PATCH /v1/entitlements/{entitlement_uuid}` updates its `label`, `description`, and
 //     `custom_approval_message_override`. Sending any other field returns 400.
@@ -61,7 +61,7 @@ func newEntitlements(rootSDK *Lumos, sdkConfig config.SDKConfiguration, hooks *h
 //
 // A page can hold fewer items than `page_size` while more results remain. Treat an absent `next_page_token`, not a short page, as the end of the list.
 //
-// A request that takes too long to answer, such as a `search` that matches few entitlements in a large organization, returns 422 with code `entitlements.list_too_broad`. Narrow the `search`, or list one app's entitlements with `GET /v1/apps/{app_uuid}/entitlements`.
+// A request that takes too long to answer, such as a `search` that matches few entitlements in a large organization, returns 422 with code `entitlements.list_too_broad`. Narrow the `search`, or list one app's entitlements with `GET /v1/apps/{app_id}/entitlements`.
 func (s *Entitlements) ListEntitlements(ctx context.Context, request operations.ListEntitlementsRequest, opts ...operations.Option) (*operations.ListEntitlementsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -2673,7 +2673,7 @@ func (s *Entitlements) SetEntitlementApprovalWorkflowOverride(ctx context.Contex
 }
 
 // DeleteEntitlementApprovalWorkflowOverride - Remove Entitlement Approval Workflow Override
-// Turn off this entitlement's approval workflow override, so it uses the approval workflow on its app again. The workflow that was bound stays in place, and returns 204 whether or not an override was on. An entitlement that can't be requested returns 404.
+// Turn off this entitlement's approval workflow override, so it uses the approval workflow on its app again. The workflow that was bound stays in place, so turning the override back on restores it. To discard it, delete it with `DELETE /v1/workflows/{workflow_id}`. Returns 204 whether or not an override was on. An entitlement that can't be requested returns 404.
 func (s *Entitlements) DeleteEntitlementApprovalWorkflowOverride(ctx context.Context, request operations.DeleteEntitlementApprovalWorkflowOverrideRequest, opts ...operations.Option) (*operations.DeleteEntitlementApprovalWorkflowOverrideResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

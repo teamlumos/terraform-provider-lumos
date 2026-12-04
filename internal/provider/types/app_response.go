@@ -19,6 +19,7 @@ type AppResponse struct {
 	DescriptionOverride           types.String                              `tfsdk:"description_override"`
 	Disconnected                  types.Bool                                `tfsdk:"disconnected"`
 	ID                            types.String                              `tfsdk:"id"`
+	Ignored                       types.Bool                                `tfsdk:"ignored"`
 	InstanceID                    types.String                              `tfsdk:"instance_id"`
 	Label                         types.String                              `tfsdk:"label"`
 	LabelOverride                 types.String                              `tfsdk:"label_override"`

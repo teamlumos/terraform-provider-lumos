@@ -31,7 +31,7 @@ func (r *WorkflowStepsDataSourceModel) RefreshFromSharedWorkflowStepTemplateList
 					if inputParameterSchemaValue.JSONSchema == nil {
 						inputParameterSchemaResult.JSONSchema = nil
 					} else {
-						inputParameterSchemaResult.JSONSchema = &tfTypes.JSONSchema{}
+						inputParameterSchemaResult.JSONSchema = &tfTypes.ReturnedFields{}
 					}
 					inputParameterSchemaResult.Label = types.StringPointerValue(inputParameterSchemaValue.Label)
 					if inputParameterSchemaResult.Options == nil {

@@ -3,7 +3,7 @@
 package shared
 
 type AppCategory struct {
-	// The category name. This is the exact string the `category` field reports on `GET /v1/apps` and `GET /v1/apps/{app_uuid}`.
+	// The category name. This is the exact string the `category` field reports on `GET /v1/apps` and `GET /v1/apps/{app_id}`.
 	Label string `json:"label"`
 }
 

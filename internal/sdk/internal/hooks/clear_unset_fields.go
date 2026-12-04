@@ -24,6 +24,8 @@ import (
 // A dotted name is a field of a nested object, cleared when the object is in
 // the body. lumos_app_appstore_settings always sends time_based_access, since
 // omitting it plans empty options and no default.
+//
+// eligibilityBody clears the eligibility fields and the legacy webhook.
 type clearUnsetFields struct{}
 
 var clearUnsetFieldsByOperation = map[string][]string{
@@ -37,11 +39,9 @@ var clearUnsetFieldsByOperation = map[string][]string{
 	"updateEntitlementAppStoreSettings": {
 		"allowed_requester_group_uuids_override",
 		"time_based_access_override",
-		"request_validation_webhook_uuid",
 	},
 	"v1PatchAppStoreSettings": {
 		"request_instructions",
-		"request_validation_webhook_uuid",
 		"redirect_url",
 		"default_entitlement",
 		"time_based_access.default",

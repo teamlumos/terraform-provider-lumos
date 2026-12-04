@@ -18,6 +18,7 @@ func initHooks(h *Hooks) {
 	h.registerBeforeRequestHook(readExpand{})
 	h.registerBeforeRequestHook(removeFromAppStore{})
 	h.registerBeforeRequestHook(clearUnsetFields{})
+	h.registerBeforeRequestHook(&eligibilityBody{})
 	h.registerBeforeRequestHook(appUpdateBody{})
 	h.registerAfterSuccessHook(entitlementSettingsUnlisted{})
 	h.registerAfterSuccessHook(approvalChainKept{})

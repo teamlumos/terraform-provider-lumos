@@ -9,25 +9,25 @@ import (
 )
 
 type SyncAppReviewRequest struct {
-	// The access review's ID.
-	ReviewUUID string `pathParam:"style=simple,explode=false,name=review_uuid"`
-	// The app review's ID. An app review is one app within the access review that `review_uuid` names.
-	AppReviewUUID      string                    `pathParam:"style=simple,explode=false,name=app_review_uuid"`
+	// The access review's ID, which `GET /v1/access-reviews` returns as `id`.
+	AccessReviewID string `pathParam:"style=simple,explode=false,name=access_review_id"`
+	// The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`.
+	AppReviewID        string                    `pathParam:"style=simple,explode=false,name=app_review_id"`
 	SyncAppReviewInput shared.SyncAppReviewInput `request:"mediaType=application/json"`
 }
 
-func (s *SyncAppReviewRequest) GetReviewUUID() string {
+func (s *SyncAppReviewRequest) GetAccessReviewID() string {
 	if s == nil {
 		return ""
 	}
-	return s.ReviewUUID
+	return s.AccessReviewID
 }
 
-func (s *SyncAppReviewRequest) GetAppReviewUUID() string {
+func (s *SyncAppReviewRequest) GetAppReviewID() string {
 	if s == nil {
 		return ""
 	}
-	return s.AppReviewUUID
+	return s.AppReviewID
 }
 
 func (s *SyncAppReviewRequest) GetSyncAppReviewInput() shared.SyncAppReviewInput {
@@ -46,7 +46,7 @@ type SyncAppReviewResponse struct {
 	RawResponse *http.Response
 	// Successful Response
 	OperationEnvelope *shared.OperationEnvelope
-	// Validation error — a filter names an unknown scopable property, or carries a value the property does not accept (`scope_filter.invalid`).
+	// Validation error — a filter that `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` doesn't accept (`selection.unknown_filter`, `selection.invalid_filter_value`, `selection.filters_not_applicable`; `errors[]` points at it), or one that can't be applied to this app review (`scope_filter.invalid`).
 	APIErrorEnvelope *shared.APIErrorEnvelope
 }
 

@@ -8,6 +8,8 @@ import (
 
 type AppstoreSettingsEntitlementAppStoreSettings struct {
 	AllowedRequesterGroupUuidsOverride []types.String                                                                                                   `tfsdk:"allowed_requester_group_uuids_override"`
+	EligibilityClientMessageOverride   *EligibilityClientMessageOverrideEligibilityClientMessage                                                        `tfsdk:"eligibility_client_message_override"`
+	EligibilityConditionOverride       *EligibilityCondition                                                                                            `tfsdk:"eligibility_condition_override"`
 	RequestValidationWebhookUUID       types.String                                                                                                     `tfsdk:"request_validation_webhook_uuid"`
 	TimeBasedAccessOverride            *EntitlementTimeBasedAccessOverridePatchInputTimeBasedAccessOverrideEntitlementTimeBasedAccessOverridePatchInput `tfsdk:"time_based_access_override"`
 	VisibleInAppstore                  types.Bool                                                                                                       `tfsdk:"visible_in_appstore"`

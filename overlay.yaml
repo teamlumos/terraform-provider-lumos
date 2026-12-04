@@ -86,22 +86,22 @@ actions:
   # Also data "lumos_app", which reads one app by ID. The app shows its App
   # Store settings and custom attributes read-only, which needs
   # expand=appstore_settings,custom_attributes on this read.
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["get"]
     update:
       x-speakeasy-entity-operation: App#read
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["get"]["parameters"][?@.name=="expand"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
   # Every update sends each field the plan holds, so a missing field was left
   # out of the config. The appUpdateBody hook sends null for a missing
   # *_override field, which clears it.
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["patch"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["patch"]
     update:
       x-speakeasy-entity-operation: App#update
-  - target: $["paths"]["/v1/apps/{app_uuid}"]["delete"]
+  - target: $["paths"]["/v1/apps/{app_id}"]["delete"]
     update:
       x-speakeasy-entity-operation: App#delete
-  - target: $["paths"]["/v1/apps/{app_uuid}"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-match: id
   - target: $["components"]["schemas"]["AppResponse"]
@@ -121,12 +121,12 @@ actions:
   # settings, which the API only accepts through their own endpoint, along
   # with the app's admins, which have an endpoint of their own. There is no
   # delete endpoint, so destroy leaves the settings as they are.
-  - target: $["paths"]["/v1/apps/{app_uuid}/appstore-settings"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/appstore-settings"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppAppstoreSettings#read#1
-  - target: $["paths"]["/v1/apps/{app_uuid}/appstore-settings"]["patch"]
+  - target: $["paths"]["/v1/apps/{app_id}/appstore-settings"]["patch"]
     update:
       # Every update sends each setting the plan holds, and the plan holds
       # only what the config sets, empty lists for omitted lists, and null.
@@ -135,19 +135,19 @@ actions:
       # the API lists an app only once it has an admin.
       x-speakeasy-entity-operation:
         - entityOperation: AppAppstoreSettings#create,update#2
-  - target: $["paths"]["/v1/apps/{app_uuid}/admins"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/admins"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppAppstoreSettings#read#2
   # PUT replaces the whole set, which is what a config holds.
-  - target: $["paths"]["/v1/apps/{app_uuid}/admins"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/admins"]["put"]
     update:
       x-speakeasy-entity-operation:
         - entityOperation: AppAppstoreSettings#create,update#1
   # Settings belong to one app; pointing the resource at another app means
   # managing a different app's settings.
-  - target: $["paths"]["/v1/apps/{app_uuid}/appstore-settings","/v1/apps/{app_uuid}/admins"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/appstore-settings","/v1/apps/{app_id}/admins"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
@@ -165,14 +165,14 @@ actions:
   # settings endpoint with that body.
   - target: $["paths"]
     update:
-      "/v1/apps/{app_uuid}/appstore-settings/":
+      "/v1/apps/{app_id}/appstore-settings/":
         patch:
           operationId: v1RemoveAppFromAppStore
           summary: Remove an app from the App Store
           tags: ["Apps"]
           x-speakeasy-entity-operation: AppAppstoreSettings#delete
           parameters:
-            - name: app_uuid
+            - name: app_id
               in: path
               required: true
               schema: {type: string}
@@ -254,6 +254,11 @@ actions:
   - target: $["components"]["schemas"]["AppCreateInput","AppUpdateInput"]["properties"]["request_instructions"]
     update:
       x-speakeasy-terraform-ignore: true
+  # Only an update sets status, so it stays read-only. Left in, every update
+  # would send the status from state, undoing a change made since the refresh.
+  - target: $["components"]["schemas"]["AppUpdateInput"]["properties"]["status"]
+    update:
+      x-speakeasy-terraform-ignore: true
   # The post-approval message follows the config on any app: omitted, it
   # plans null, and the appUpdateBody hook sends null, which removes it. The
   # description goes on the request schemas: the app data sources show the
@@ -270,10 +275,14 @@ actions:
   # A lumos_app update can't change these, so a plan keeps their current
   # values instead of showing them as known after apply. The slots and
   # appstore_settings change only through their own resources, and custom
-  # attributes only outside Terraform.
-  - target: $["components"]["schemas"]["AppResponse"]["properties"]["id","status","appstore_settings","approval_workflow","default_provisioning_workflow","default_deprovisioning_workflow","custom_attributes"]
+  # attributes and ignored only outside Terraform.
+  - target: $["components"]["schemas"]["AppResponse"]["properties"]["id","status","appstore_settings","approval_workflow","default_provisioning_workflow","default_deprovisioning_workflow","custom_attributes","ignored"]
     update:
       x-speakeasy-param-suppress-computed-diff: true
+  # A default fills every plan with that value, so an app an admin ignored
+  # would plan a change to false on every run.
+  - target: $["components"]["schemas"]["AppResponse"]["properties"]["ignored"]["default"]
+    remove: true
   # These change only when an update reconnects the integration. Updates
   # send auth, settings and version only when one of them changed or the
   # app is disconnected, so only those updates reconnect. A disconnected
@@ -322,6 +331,10 @@ actions:
           description: Label of the option pre-selected when a user opens the request form. Null means no option is pre-selected.
   # The API also reads an empty list back as null, so the read turns those
   # into [] and a config that sets [] to clear one matches what's read.
+  # The eligibility condition and message read back wrapped in {condition}
+  # and {client_message}, which a config doesn't write (see below). Null
+  # operators are dropped from the condition because a config never has
+  # them.
   - target: $["components"]["schemas"]["AppStoreSettingsResponse"]
     update:
       x-speakeasy-transform-from-api:
@@ -329,6 +342,8 @@ actions:
           .allowed_requester_group_uuids |= (. // [])
           | .custom_intake_fields |= (. // [])
           | .time_based_access.options |= (if . == null then [] else map(.label) end)
+          | .eligibility_condition |= (.condition | if . == null then . else walk(if type == "object" then with_entries(select(.value != null)) else . end) end)
+          | .eligibility_client_message |= .client_message
 
   # Requester groups have no order and no duplicates in the API.
   - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["allowed_requester_group_uuids"]["anyOf"][?@.type=="array"]
@@ -348,9 +363,52 @@ actions:
     update:
       required: [in_app_store, catalog_visibility, allow_permission_selection, allow_multiple_permission_selection]
   # Omitting one of these plans null, which clears it.
-  - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["redirect_url","request_instructions","request_validation_webhook_uuid","default_entitlement"]
+  - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["redirect_url","request_instructions","default_entitlement","eligibility_client_message"]
     update:
       x-speakeasy-param-computed: false
+
+  # Request eligibility. The API wraps the condition and the message in
+  # {condition} and {client_message} so that a PATCH can tell "remove it"
+  # from "leave it unchanged". A config always says the whole value, so the
+  # provider unwraps them: the condition is a Lumos condition written with
+  # jsonencode, as on lumos_access_policy, and the message is a string. The
+  # eligibilityFields hook wraps them again on the way out.
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["eligibility_condition","eligibility_client_message"]["anyOf"]
+    remove: true
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["eligibility_condition"]
+    update:
+      type: object
+      additionalProperties: true
+      x-speakeasy-type-override: any
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput","AppStoreSettingsResponse"]["properties"]["eligibility_client_message"]
+    update:
+      type: string
+  # The API refuses "" for the message; the plan refuses it first and says to
+  # leave it out instead.
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput"]["properties"]["eligibility_client_message"]
+    update:
+      maxLength: 2000
+      x-speakeasy-plan-validators: LeaveOutToClear
+  # While request eligibility is on, the legacy webhook is a view of the
+  # condition: setting one changes what the other reads back. Each is
+  # computed, and a config sets at most one of them. The plan modifiers plan
+  # the other one's read-back value, and the API refuses a request with both.
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput"]["properties"]["eligibility_condition"]
+    update:
+      x-speakeasy-plan-modifiers: ConditionFollowsLegacyWebhook
+  - target: $["components"]["schemas"]["AppStoreSettingsPatchInput"]["properties"]["request_validation_webhook_uuid"]
+    update:
+      deprecated: true
+      x-speakeasy-conflicts-with: eligibility_condition
+      x-speakeasy-plan-modifiers: LegacyWebhookFollowsCondition
+  - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["request_validation_webhook_uuid"]
+    update:
+      description: >-
+        Deprecated: use `eligibility_condition`. UUID of the inline webhook
+        called to validate access requests. While request eligibility is
+        enabled for your organization, it's the webhook only when
+        `eligibility_condition` is exactly that webhook accepting the request,
+        and otherwise null.
   - target: $["components"]["schemas"]["AppStoreSettingsResponse"]["properties"]["time_based_access"]["properties"]["default"]
     update:
       x-speakeasy-param-computed: false
@@ -418,7 +476,39 @@ actions:
       time_based_access:
         description: Time-based access options and the pre-selected default. Omitted or set to `null`, the options are cleared to an empty list and the default to `null`.
       request_validation_webhook_uuid:
-        description: UUID of the inline webhook called to validate access requests. Omitted or set to `null`, the webhook is cleared.
+        description: >-
+          Deprecated: use `eligibility_condition`. UUID of the inline webhook
+          called to validate access requests. Omitted or set to `null`, the
+          webhook is cleared. While request eligibility is enabled for your
+          organization, setting it sets `eligibility_condition` to that
+          webhook accepting the request. Can't be set together with
+          `eligibility_condition`.
+      eligibility_condition:
+        description: >-
+          Who can request this app, as a Lumos condition written with
+          `jsonencode`. A request that doesn't match is rejected before it's
+          created, with `eligibility_client_message`. Entitlements use it
+          unless they override it. Omitted or set to `null`, the condition is
+          removed. Requires request eligibility to be enabled for your
+          organization; otherwise the apply fails with
+          `eligibility.not_enabled`.
+
+
+          A condition is a single check,
+          `{ attribute = { label = "<name>", value = "<path>" }, <operator> = <value> }`,
+          or checks combined with `and`, `or` and `not`. Accepted attributes:
+          `identity.groups[*].external_id` and `requester.groups[*].external_id`
+          with `contains_any` (a list of `{ label, value }` groups, by the ID
+          the group has in its app); `requester.uuid` with `exists`;
+          `product_area` with `contains_any`; and `webhook.responses["<webhook
+          ID>"]` with `equals = "ACCEPT"`, not inside a `not`. Give every
+          attribute and value as `{ label, value }`, the form Lumos reads back.
+      eligibility_client_message:
+        description: >-
+          The message shown to the requester when `eligibility_condition`
+          rejects a request. At most 2,000 characters. Omitted or set to
+          `null`, Lumos shows its default message. Requires request
+          eligibility to be enabled for your organization.
       redirect_url:
         description: If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Max 2048 characters. Omitted or set to `null`, the redirect is cleared.
       default_entitlement:
@@ -487,7 +577,7 @@ actions:
   # An update only renames and sets the description and approval message, so
   # a plan keeps the current value of everything else instead of showing it
   # as known after apply.
-  - target: $["components"]["schemas"]["EntitlementOutput"]["properties"]["id","app_id","entitlement_type_label","source","approval_workflow_override","provisioning_workflow","deprovisioning_workflow","appstore_settings"]
+  - target: $["components"]["schemas"]["EntitlementOutput"]["properties"]["id","app_id","entitlement_type_label","source","approval_workflow_override","provisioning_workflow","deprovisioning_workflow","appstore_settings","unique_identifier"]
     update:
       x-speakeasy-param-suppress-computed-diff: true
   # description is what requesters see: description_override if set,
@@ -540,7 +630,7 @@ actions:
       x-speakeasy-entity-description: >-
         An entitlement's App Store settings: whether it's listed, and its
         overrides of the app's requester groups, time-based access options and
-        request validation webhook. Keyed by the entitlement's ID.
+        request eligibility. Keyed by the entitlement's ID.
   # The API hides an entitlement from the App Store by setting
   # visible_in_appstore to false, not with a DELETE. As for apps, destroy
   # uses an operation that exists only in the provider's spec, and a hook
@@ -578,6 +668,7 @@ actions:
         jq: |
           if . == null then . else
             .time_based_access_override |= (if . == null then null else {options: (.options | map(.label))} end)
+            | .eligibility_condition_override |= (if . == null or .condition == null then . else .condition |= walk(if type == "object" then with_entries(select(.value != null)) else . end) end)
           end
   # What a null read back means, worded like the other settings
   # descriptions.
@@ -586,7 +677,13 @@ actions:
       description: UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. Null means the entitlement inherits the app's groups.
   - target: $["components"]["schemas"]["EntitlementAppStoreSettings"]["properties"]["request_validation_webhook_uuid"]
     update:
-      description: UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.
+      description: >-
+        Deprecated: use `eligibility_condition_override`. UUID of the inline
+        webhook called to validate access requests for this entitlement. Null
+        means the entitlement has no webhook of its own. While request
+        eligibility is enabled for your organization, it's the webhook only
+        when `eligibility_condition_override` is exactly that webhook
+        accepting the request.
   # Requester groups have no order and no duplicates in the API.
   - target: $["components"]["schemas"]["EntitlementAppStoreSettings","EntitlementAppStoreSettingsPatchInput"]["properties"]["allowed_requester_group_uuids_override"]["anyOf"][?@.type=="array"]
     update:
@@ -609,16 +706,71 @@ actions:
         options.
   - target: $["components"]["schemas"]["EntitlementAppStoreSettingsPatchInput"]["properties"]["request_validation_webhook_uuid"]
     update:
+      deprecated: true
+      x-speakeasy-conflicts-with: eligibility_condition_override
+      x-speakeasy-plan-modifiers: LegacyWebhookFollowsCondition
       description: >-
-        UUID of the inline webhook called to validate access requests for this
-        entitlement. Omitted or set to `null`, the entitlement has no webhook
-        of its own.
+        Deprecated: use `eligibility_condition_override`. UUID of the inline
+        webhook called to validate access requests for this entitlement.
+        Omitted or set to `null`, the entitlement has no webhook of its own.
+        While request eligibility is enabled for your organization, setting
+        it sets `eligibility_condition_override` to that webhook accepting the
+        request. Can't be set together with `eligibility_condition_override`.
   # The overrides follow the config: leaving one out means the entitlement
   # inherits the app's setting, so the provider never fills one in from
-  # what the API holds.
-  - target: $["components"]["schemas"]["EntitlementAppStoreSettings"]["properties"]["allowed_requester_group_uuids_override","request_validation_webhook_uuid","time_based_access_override"]
+  # what the API holds. The condition override is the exception: it's a view
+  # of the legacy webhook, as on the app.
+  - target: $["components"]["schemas"]["EntitlementAppStoreSettings"]["properties"]["allowed_requester_group_uuids_override","time_based_access_override","eligibility_client_message_override"]
     update:
       x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["EntitlementAppStoreSettingsPatchInput"]["properties"]["eligibility_condition_override"]
+    update:
+      x-speakeasy-plan-modifiers: ConditionFollowsLegacyWebhook
+
+  # An entitlement's eligibility overrides keep the API's objects, because
+  # each has three states: null inherits the app's setting, an object with a
+  # value overrides it, and an empty object overrides it with nothing (no
+  # condition, or the default message). The condition inside is a Lumos
+  # condition written with jsonencode, as on the app.
+  - target: $["components"]["schemas"]["EligibilityCondition","EligibilityConditionInput"]["properties"]["condition"]["anyOf"]
+    remove: true
+  - target: $["components"]["schemas"]["EligibilityCondition","EligibilityConditionInput"]["properties"]["condition"]
+    update:
+      type: object
+      additionalProperties: true
+      x-speakeasy-type-override: any
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["EligibilityClientMessage"]["properties"]["client_message"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["EntitlementAppStoreSettingsPatchInput"]["properties"]
+    update:
+      eligibility_condition_override:
+        description: >-
+          This entitlement's own eligibility condition, overriding the app's
+          `eligibility_condition`. Omitted or set to `null`, the entitlement
+          inherits the app's condition. Set to `{}`, the override is on with
+          no condition: anyone can request this entitlement, even if the app
+          has a condition. Requires request eligibility to be enabled for your
+          organization.
+      eligibility_client_message_override:
+        description: >-
+          This entitlement's own message for when its condition rejects a
+          request, overriding the app's `eligibility_client_message`. Omitted
+          or set to `null`, the entitlement inherits the app's message. Set to
+          `{}`, the override is on with Lumos's default message. Requires
+          request eligibility to be enabled for your organization.
+  - target: $["components"]["schemas"]["EligibilityConditionInput"]["properties"]["condition"]
+    update:
+      description: >-
+        The condition, written with `jsonencode` in the same form as the app's
+        `eligibility_condition`. Omitted, the override has no condition.
+  - target: $["components"]["schemas"]["EligibilityClientMessageInput"]["properties"]["client_message"]
+    update:
+      description: >-
+        The message shown to the requester when the condition rejects a
+        request. At most 2,000 characters. Omitted, Lumos shows its default
+        message.
   # The spec's description tells API callers to send null; in a config,
   # that's omitting the block or setting it to null.
   - target: $["components"]["schemas"]["EntitlementTimeBasedAccessOverridePatchInput"]["properties"]["options"]
@@ -661,14 +813,14 @@ actions:
             type: array
             items: {"$ref": "#/components/schemas/EntitlementOutput"}
             description: The app's entitlements.
-  - target: $["paths"]["/v1/apps/{app_uuid}/entitlements"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/entitlements"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppEntitlementListOutput"
-  - target: $["paths"]["/v1/apps/{app_uuid}/entitlements"]["get"]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/entitlements"]["get"]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
 
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]
     update:
       x-speakeasy-pagination:
         type: cursor
@@ -679,10 +831,10 @@ actions:
         # As for lumos_users: only a null next_page_token ends the list.
         outputs:
           nextCursor: $.next_page_token
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
     update:
       x-speakeasy-terraform-ignore: true
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_size"]["schema"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts","/v1/groups","/v1/inline-webhooks","/v1/app-categories","/v1/integrations","/v1/custom-attribute-definitions","/v1/workflow-steps"]["get"]["parameters"][?@.name=="page_size"]["schema"]
     update:
       default: 100
   - target: $["components"]["schemas"]["AppListOutput","EntitlementListOutput","AppEntitlementListOutput","DomainAccountListOutput","GroupListOutput","InlineWebhookListOutput","AppCategoryListOutput","IntegrationCatalogListOutput","CustomAttributeDefinitionListOutput","WorkflowStepTemplateListOutput"]["properties"]["next_page_token"]
@@ -691,7 +843,7 @@ actions:
   # expand changes the shape of the items, so it isn't an argument; the
   # lookups return the default shape, except that lumos_apps always reads
   # full App Store settings and custom attributes.
-  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_uuid}/entitlements","/v1/accounts"]["get"]["parameters"][?@.name=="expand"]
+  - target: $["paths"]["/v1/apps","/v1/entitlements","/v1/apps/{app_id}/entitlements","/v1/accounts"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
 
@@ -717,7 +869,7 @@ actions:
         it, or use `lumos_app_entitlements` for one app.
 
   # data "lumos_app_entitlements": one app's entitlements.
-  - target: $["paths"]["/v1/apps/{app_uuid}/entitlements"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/entitlements"]["get"]
     update:
       x-speakeasy-entity-operation: AppEntitlements#read
   - target: $["components"]["schemas"]["AppEntitlementListOutput"]
@@ -904,6 +1056,9 @@ actions:
   - target: $["components"]["schemas"]["AccessPolicyOutput"]["properties"]["owners"]
     update:
       x-speakeasy-terraform-ignore: true
+  - target: $["components"]["schemas"]["AccessPolicyCreateInput"]["properties"]["owners"]
+    update:
+      x-speakeasy-terraform-ignore: true
   - target: $["paths"]["/v1/access-policies","/v1/access-policies/{access_policy_id}"]["get"]["parameters"][?@.name=="expand"]
     update:
       x-speakeasy-terraform-ignore: true
@@ -917,7 +1072,7 @@ actions:
     update:
       required: ["id"]
   # The API doesn't keep the order of apps or entitlements.
-  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyOutput"]["properties"]["apps"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput","AccessPolicyOutput"]["properties"]["apps"]
     update:
       format: set
   - target: $["components"]["schemas"]["AccessPolicyAppOutput"]["properties"]["entitlements"]
@@ -951,7 +1106,7 @@ actions:
       x-speakeasy-param-suppress-computed-diff: true
   # Set in the config or not at all: an everyone policy has none, and
   # removing it from the config must not send the previous one.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["access_condition"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["access_condition"]
     update:
       x-speakeasy-type-override: any
       x-speakeasy-param-computed: false
@@ -962,12 +1117,12 @@ actions:
   # is_everyone_condition = true, or with neither, so the plan fails instead
   # of the apply. is_everyone_condition = false next to an access_condition
   # is valid, which ConflictsWith can't express.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["is_everyone_condition"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["is_everyone_condition"]
     update:
       x-speakeasy-plan-validators: EveryoneOrCondition
   # The spec's descriptions tell API callers what to send; these say what a
   # config sets.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]
     update:
       is_everyone_condition:
         description: >-
@@ -991,16 +1146,16 @@ actions:
   # status and is_enabled always have a value, and a policy has no "unset"
   # one to clear them to, so the config must set them. The spec lets a PUT
   # send null for "unchanged", and a nullable property isn't made required.
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["status","is_enabled"]["anyOf"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["status","is_enabled"]["anyOf"]
     remove: true
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["status"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["status"]
     update:
       type: string
       enum: [draft, published]
-  - target: $["components"]["schemas"]["AccessPolicyInput"]["properties"]["is_enabled"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]["properties"]["is_enabled"]
     update:
       type: boolean
-  - target: $["components"]["schemas"]["AccessPolicyInput"]
+  - target: $["components"]["schemas"]["AccessPolicyInput","AccessPolicyCreateInput"]
     update:
       required: [name, business_justification, apps, status, is_enabled]
 
@@ -1147,49 +1302,49 @@ actions:
   # mapping, and refuseUnbinding fails a plan that destroys or moves one.
   # Only the entitlement approval override has a DELETE, which turns the
   # override off.
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppApprovalWorkflow#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"]["put"]
     update:
       x-speakeasy-entity-operation: AppApprovalWorkflow#create,update
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/approval-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/approval-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppApprovalWorkflowBinding"
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppProvisioningWorkflow#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"]["put"]
     update:
       x-speakeasy-entity-operation: AppProvisioningWorkflow#create,update
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-provisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-provisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppProvisioningWorkflowBinding"
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"]["get"]
     update:
       x-speakeasy-entity-operation:
         terraform-datasource: null
         terraform-resource: AppDeprovisioningWorkflow#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"]["put"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"]["put"]
     update:
       x-speakeasy-entity-operation: AppDeprovisioningWorkflow#create,update
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/default-deprovisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
+  - target: $["paths"]["/v1/apps/{app_id}/default-deprovisioning-workflow"][*]["responses"]["200"]["content"]["application/json"]["schema"]
     update:
       $ref: "#/components/schemas/AppDeprovisioningWorkflowBinding"
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}/approval-workflow-override"]["get"]
@@ -1391,23 +1546,23 @@ actions:
 
   # resource and data "lumos_pre_approval_rule". A rule lives under its app,
   # so it's addressed by app_id and id.
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules"]["post"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules"]["post"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#create
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"]["get"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#read
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"]["patch"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"]["patch"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#update
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"]["delete"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"]["delete"]
     update:
       x-speakeasy-entity-operation: PreApprovalRule#delete
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules","/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="app_uuid"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules","/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="app_id"]
     update:
       x-speakeasy-name-override: app_id
       x-speakeasy-param-force-new: true
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="pre_approval_rule_id"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}"][*]["parameters"][?@.name=="pre_approval_rule_id"]
     update:
       x-speakeasy-match: id
   - target: $["components"]["schemas"]["PreApprovalRule"]
@@ -1538,7 +1693,7 @@ actions:
           entitlements.
 
   # data "lumos_pre_approval_rules": an app's rules.
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules"]["get"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules"]["get"]
     update:
       x-speakeasy-entity-operation: PreApprovalRules#read
       x-speakeasy-pagination:
@@ -1556,7 +1711,7 @@ actions:
   - target: $["components"]["schemas"]["PreApprovalRuleListOutput"]["properties"]["pre_approval_rules"]
     update:
       description: The app's pre-approval rules.
-  - target: $["paths"]["/v1/apps/{app_uuid}/pre-approval-rules"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
+  - target: $["paths"]["/v1/apps/{app_id}/pre-approval-rules"]["get"]["parameters"][?@.name=="page_token" || @.name=="page_size"]
     update:
       x-speakeasy-terraform-ignore: true
   - target: $["components"]["schemas"]["PreApprovalRuleListOutput"]["properties"]["next_page_token"]

@@ -69,7 +69,7 @@ type AppStoreCatalogAppResponse struct {
 	Description *string `json:"description,omitzero"`
 	// The lifecycle status of this app. One of `discovered`, `in-review`, `needs-review`, `approved`, `blocklisted`, `deprecated`.
 	Status *AppStoreCatalogAppResponseStatus `json:"status,omitzero"`
-	// Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_uuid}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_uuid}`.
+	// Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_id}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_id}`.
 	Disconnected *bool `default:"false" json:"disconnected"`
 	// How to request this app: its AppStore request settings.
 	AppstoreSettings *AppStoreCatalogSettingsResponse `json:"appstore_settings,omitzero"`

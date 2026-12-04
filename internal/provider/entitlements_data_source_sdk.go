@@ -4,6 +4,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
@@ -43,6 +45,23 @@ func (r *EntitlementsDataSourceModel) RefreshFromSharedEntitlementListOutput(ctx
 				} else {
 					entitlements.AppstoreSettings.AllowedRequesterGroupUuidsOverride = nil
 				}
+				if entitlementsItem.AppstoreSettings.EligibilityClientMessageOverride == nil {
+					entitlements.AppstoreSettings.EligibilityClientMessageOverride = nil
+				} else {
+					entitlements.AppstoreSettings.EligibilityClientMessageOverride = &tfTypes.EligibilityClientMessageOverrideEligibilityClientMessage{}
+					entitlements.AppstoreSettings.EligibilityClientMessageOverride.ClientMessage = types.StringPointerValue(entitlementsItem.AppstoreSettings.EligibilityClientMessageOverride.ClientMessage)
+				}
+				if entitlementsItem.AppstoreSettings.EligibilityConditionOverride == nil {
+					entitlements.AppstoreSettings.EligibilityConditionOverride = nil
+				} else {
+					entitlements.AppstoreSettings.EligibilityConditionOverride = &tfTypes.EligibilityCondition{}
+					if entitlementsItem.AppstoreSettings.EligibilityConditionOverride.Condition == nil {
+						entitlements.AppstoreSettings.EligibilityConditionOverride.Condition = jsontypes.NewNormalizedNull()
+					} else {
+						conditionResult, _ := json.Marshal(entitlementsItem.AppstoreSettings.EligibilityConditionOverride.Condition)
+						entitlements.AppstoreSettings.EligibilityConditionOverride.Condition = jsontypes.NewNormalizedValue(string(conditionResult))
+					}
+				}
 				entitlements.AppstoreSettings.RequestValidationWebhookUUID = types.StringPointerValue(entitlementsItem.AppstoreSettings.RequestValidationWebhookUUID)
 				if entitlementsItem.AppstoreSettings.TimeBasedAccessOverride == nil {
 					entitlements.AppstoreSettings.TimeBasedAccessOverride = nil
@@ -76,6 +95,7 @@ func (r *EntitlementsDataSourceModel) RefreshFromSharedEntitlementListOutput(ctx
 				entitlements.ProvisioningWorkflow.ID = types.StringValue(entitlementsItem.ProvisioningWorkflow.ID)
 			}
 			entitlements.Source = types.StringValue(string(entitlementsItem.Source))
+			entitlements.UniqueIdentifier = types.StringValue(entitlementsItem.UniqueIdentifier)
 
 			r.Entitlements = append(r.Entitlements, entitlements)
 		}

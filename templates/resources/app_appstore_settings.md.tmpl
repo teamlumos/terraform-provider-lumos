@@ -39,6 +39,23 @@ To manage some settings in Terraform and leave others to the Lumos UI, leave the
 * **Updates resend ignored settings.** An update sends the value Lumos had when Terraform planned, so a UI edit made between `terraform plan` and `terraform apply` is overwritten.
 * **Required settings** such as `catalog_visibility` can be ignored, but the config must still set them. Terraform keeps the value Lumos has.
 
+## Request eligibility
+
+`eligibility_condition` decides who can request the app: a request that doesn't match is rejected before it's created, and the requester sees `eligibility_client_message`. Entitlements use the app's condition and message unless they override them in `lumos_entitlement_appstore_settings`.
+
+{{ codefile "terraform" (printf "examples/resources/%s/eligibility.tf" .Name) }}
+
+* **Request eligibility must be enabled for your organization.** Otherwise an apply that sets `eligibility_condition` or `eligibility_client_message` fails with `eligibility.not_enabled`.
+* **Write the condition with `jsonencode`.** Whitespace and key order don't matter: a condition that differs from Lumos's only in formatting plans no change.
+* **The condition and message follow the config.** Omitted or set to `null`, the condition is removed, so anyone can request the app, and the message goes back to Lumos's default.
+* **`request_validation_webhook_uuid` is deprecated.** While request eligibility is enabled, the webhook is another way to write the condition: setting it sets `eligibility_condition` to that webhook accepting the request, and it reads back only while the condition is exactly that check. Set one or the other, not both. The one the config leaves out keeps its current value in the plan while the one it sets is unchanged, and is `(known after apply)` when that one changes.
+
+### Moving from the webhook to a condition
+
+Replace `request_validation_webhook_uuid` with the condition it stands for. Lumos labels that condition with the webhook's name, so a config that uses the same label plans no change. A different label works the same way; the first apply only changes the label.
+
+{{ codefile "terraform" (printf "examples/resources/%s/eligibility-webhook.tf" .Name) }}
+
 ## Destroy behavior
 
 Destroy takes the app out of the App Store (`in_app_store = false`). The rest of its App Store configuration stays, including its admins. To stop managing the settings without unlisting the app, use a `removed` block:

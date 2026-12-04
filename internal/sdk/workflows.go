@@ -27,11 +27,11 @@ import (
 //
 // ### Building one
 //
-//  1. `GET /v1/workflow-steps?app_id={app_uuid}&type={workflow type}` to discover the steps available
+//  1. `GET /v1/workflow-steps?app_id={app_id}&type={workflow type}` to discover the steps available
 //     for that app in the type of workflow you will create, each with the input schema it accepts.
 //     Without `type`, it lists only the steps every workflow type accepts.
 //  2. `POST /v1/workflows` with the steps you want.
-//  3. Bind it, for example with `PUT /v1/apps/{app_uuid}/default-provisioning-workflow`.
+//  3. Bind it, for example with `PUT /v1/apps/{app_id}/default-provisioning-workflow`.
 //
 // `type` and `app_id` are fixed at creation. `PUT /v1/workflows/{workflow_id}` returns 400 for a
 // change to either.
@@ -59,9 +59,9 @@ func newWorkflows(rootSDK *Lumos, sdkConfig config.SDKConfiguration, hooks *hook
 // CreateWorkflow - Create Workflow
 // Create a workflow definition.
 //
-// Build the `steps` from `GET /v1/workflow-steps?app_id={app_uuid}&type={workflow type}`, which lists the steps available for an app together with the input schema each one accepts. Pass the `type` you are creating here; without it, only the steps every workflow type accepts are listed.
+// Build the `steps` from `GET /v1/workflow-steps?app_id={app_id}&type={workflow type}`, which lists the steps available for an app together with the input schema each one accepts. Pass the `type` you are creating here; without it, only the steps every workflow type accepts are listed.
 //
-// Creating a workflow does not put it to work. Bind it to an app or an entitlement through their workflow endpoints, for example `PUT /v1/apps/{app_uuid}/default-provisioning-workflow`. `type` and `app_id` are fixed once set.
+// Creating a workflow does not put it to work. Bind it to an app or an entitlement through their workflow endpoints, for example `PUT /v1/apps/{app_id}/default-provisioning-workflow`. `type` and `app_id` are fixed once set.
 func (s *Workflows) CreateWorkflow(ctx context.Context, request shared.WorkflowInput, opts ...operations.Option) (*operations.CreateWorkflowResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1098,6 +1098,8 @@ func (s *Workflows) UpdateWorkflow(ctx context.Context, request operations.Updat
 // These return 409:
 // - `workflow.bound_delete_not_allowed`: the workflow is still an app's approval workflow, or an entitlement's approval, provisioning or deprovisioning workflow. Unbind it first.
 // - `workflow.default_delete_not_allowed`: the workflow is an app's default workflow.
+//
+// An approval workflow override that was turned off doesn't block the delete. The workflow is removed from that entitlement too, so turning its override back on doesn't bring the workflow back.
 //
 // An approval chain can't be deleted on its own, so deleting one returns 422 `workflow.approval_chain_delete_not_supported`. Edit the approval workflow that uses it instead.
 func (s *Workflows) DeleteWorkflow(ctx context.Context, request operations.DeleteWorkflowRequest, opts ...operations.Option) (*operations.DeleteWorkflowResponse, error) {

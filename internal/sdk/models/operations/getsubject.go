@@ -9,13 +9,13 @@ import (
 )
 
 type GetSubjectRequest struct {
-	// The access review's ID.
-	ReviewUUID string `pathParam:"style=simple,explode=false,name=review_uuid"`
-	// The app review's ID. An app review is one app within the access review that `review_uuid` names.
-	AppReviewUUID string `pathParam:"style=simple,explode=false,name=app_review_uuid"`
-	// The subject's ID. A subject is one thing under review in the app review that `app_review_uuid` names: an account, or one entitlement an account holds.
-	SubjectUUID string `pathParam:"style=simple,explode=false,name=subject_uuid"`
-	// Comma-separated related data to load: `ai_recommendation`, `evidence`, `removal.itsm_ticket`. A field not asked for is absent from the response rather than null.
+	// The access review's ID, which `GET /v1/access-reviews` returns as `id`.
+	AccessReviewID string `pathParam:"style=simple,explode=false,name=access_review_id"`
+	// The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`.
+	AppReviewID string `pathParam:"style=simple,explode=false,name=app_review_id"`
+	// The subject's ID. A subject is one thing under review in the app review that `app_review_id` names: an account, or one entitlement an account holds.
+	SubjectID string `pathParam:"style=simple,explode=false,name=subject_id"`
+	// Comma-separated related data to load: `ai_recommendation`, `evidence`, `removal`. A field not asked for is absent from the response rather than null.
 	Expand []string `queryParam:"style=form,explode=true,name=expand"`
 }
 
@@ -30,25 +30,25 @@ func (g *GetSubjectRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (g *GetSubjectRequest) GetReviewUUID() string {
+func (g *GetSubjectRequest) GetAccessReviewID() string {
 	if g == nil {
 		return ""
 	}
-	return g.ReviewUUID
+	return g.AccessReviewID
 }
 
-func (g *GetSubjectRequest) GetAppReviewUUID() string {
+func (g *GetSubjectRequest) GetAppReviewID() string {
 	if g == nil {
 		return ""
 	}
-	return g.AppReviewUUID
+	return g.AppReviewID
 }
 
-func (g *GetSubjectRequest) GetSubjectUUID() string {
+func (g *GetSubjectRequest) GetSubjectID() string {
 	if g == nil {
 		return ""
 	}
-	return g.SubjectUUID
+	return g.SubjectID
 }
 
 func (g *GetSubjectRequest) GetExpand() []string {

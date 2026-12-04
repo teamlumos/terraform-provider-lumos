@@ -20,7 +20,9 @@ type AppStoreCatalogSettingsResponse struct {
 	// UUIDs of the groups whose members may request this app. Null means everyone in your organization can request the app.
 	AllowedRequesterGroupUuids []string        `json:"allowed_requester_group_uuids,omitzero"`
 	TimeBasedAccess            TimeBasedAccess `json:"time_based_access"`
-	// UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.
+	// Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured. When request eligibility is enabled for your organization, this is the webhook only when `eligibility_condition` is exactly that webhook accepting the request, and null for any other condition.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
 	// If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters.
 	RedirectURL *string `json:"redirect_url,omitzero"`

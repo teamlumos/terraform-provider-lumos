@@ -200,7 +200,7 @@ func (r *AccessPolicyResource) Create(ctx context.Context, req resource.CreateRe
 
 	ctx = withSensitiveValues(ctx, req.Config, req.Plan)
 
-	request, requestDiags := data.ToSharedAccessPolicyInput(ctx)
+	request, requestDiags := data.ToSharedAccessPolicyCreateInput(ctx)
 	resp.Diagnostics.Append(requestDiags...)
 
 	if resp.Diagnostics.HasError() {

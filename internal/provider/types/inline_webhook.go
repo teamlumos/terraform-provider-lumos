@@ -7,8 +7,9 @@ import (
 )
 
 type InlineWebhook struct {
-	Description types.String `tfsdk:"description"`
-	ID          types.String `tfsdk:"id"`
-	Name        types.String `tfsdk:"name"`
-	Type        types.String `tfsdk:"type"`
+	Description    types.String    `tfsdk:"description"`
+	ID             types.String    `tfsdk:"id"`
+	Name           types.String    `tfsdk:"name"`
+	ReturnedFields *ReturnedFields `tfsdk:"returned_fields"`
+	Type           types.String    `tfsdk:"type"`
 }

@@ -10,7 +10,7 @@ import (
 
 type V1GetAppEntitlementAppStoreCatalogRequest struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppUUID string `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID string `pathParam:"style=simple,explode=false,name=app_id"`
 	// UUID of the user whose entitlement AppStore catalog to view. Defaults to the caller. Viewing another user's catalog requires READ_APP_STORE_ITEMS on this app.
 	TargetUserUUID *string `queryParam:"style=form,explode=true,name=target_user_uuid"`
 	// Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`.
@@ -32,11 +32,11 @@ func (v *V1GetAppEntitlementAppStoreCatalogRequest) UnmarshalJSON(data []byte) e
 	return nil
 }
 
-func (v *V1GetAppEntitlementAppStoreCatalogRequest) GetAppUUID() string {
+func (v *V1GetAppEntitlementAppStoreCatalogRequest) GetAppID() string {
 	if v == nil {
 		return ""
 	}
-	return v.AppUUID
+	return v.AppID
 }
 
 func (v *V1GetAppEntitlementAppStoreCatalogRequest) GetTargetUserUUID() *string {

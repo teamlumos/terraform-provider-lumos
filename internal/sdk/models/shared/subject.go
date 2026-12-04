@@ -66,7 +66,7 @@ type Subject struct {
 	DecidedAt *time.Time `json:"decided_at,omitzero"`
 	// The note the reviewer left for the auditor alongside the decision.
 	Note *string `json:"note,omitzero"`
-	// The removal this decision led to. Null when the decision leaves the access in place, or when removals have not started.
+	// The removal this decision led to. Null when the decision leaves the access in place, or when removals have not started. Requires `expand=removal`.
 	Removal *SubjectRemoval `json:"removal,omitzero"`
 	// Whether any evidence is attached to this subject. Whether any is owed is `evidence_required_by`.
 	IsEvidenceAttached *bool `json:"is_evidence_attached,omitzero"`

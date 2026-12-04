@@ -4,6 +4,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/teamlumos/terraform-provider-lumos/internal/provider/typeconvert"
@@ -82,6 +84,13 @@ func (r *AppsDataSourceModel) RefreshFromSharedAppListOutput(ctx context.Context
 					apps.AppstoreSettings.DefaultEntitlement = &tfTypes.EntitlementRefInput{}
 					apps.AppstoreSettings.DefaultEntitlement.ID = types.StringValue(appsItem.AppstoreSettings.DefaultEntitlement.ID)
 				}
+				apps.AppstoreSettings.EligibilityClientMessage = types.StringPointerValue(appsItem.AppstoreSettings.EligibilityClientMessage)
+				if appsItem.AppstoreSettings.EligibilityCondition == nil {
+					apps.AppstoreSettings.EligibilityCondition = jsontypes.NewNormalizedNull()
+				} else {
+					eligibilityConditionResult, _ := json.Marshal(appsItem.AppstoreSettings.EligibilityCondition)
+					apps.AppstoreSettings.EligibilityCondition = jsontypes.NewNormalizedValue(string(eligibilityConditionResult))
+				}
 				apps.AppstoreSettings.InAppStore = types.BoolValue(appsItem.AppstoreSettings.InAppStore)
 				apps.AppstoreSettings.RedirectURL = types.StringPointerValue(appsItem.AppstoreSettings.RedirectURL)
 				apps.AppstoreSettings.RequestInstructions = types.StringPointerValue(appsItem.AppstoreSettings.RequestInstructions)
@@ -159,6 +168,7 @@ func (r *AppsDataSourceModel) RefreshFromSharedAppListOutput(ctx context.Context
 			apps.DescriptionOverride = types.StringPointerValue(appsItem.DescriptionOverride)
 			apps.Disconnected = types.BoolPointerValue(appsItem.Disconnected)
 			apps.ID = types.StringValue(appsItem.ID)
+			apps.Ignored = types.BoolPointerValue(appsItem.Ignored)
 			apps.InstanceID = types.StringPointerValue(appsItem.InstanceID)
 			apps.Label = types.StringPointerValue(appsItem.Label)
 			apps.LabelOverride = types.StringPointerValue(appsItem.LabelOverride)

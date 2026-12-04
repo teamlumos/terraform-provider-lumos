@@ -5,6 +5,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -19,6 +20,7 @@ import (
 	custom_listplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/listplanmodifier"
 	custom_objectplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/objectplanmodifier"
 	custom_setplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/setplanmodifier"
+	custom_stringplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/stringplanmodifier"
 	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk"
 	speakeasy_boolvalidators "github.com/teamlumos/terraform-provider-lumos/internal/validators/boolvalidators"
@@ -51,6 +53,8 @@ type AppAppstoreSettingsResourceModel struct {
 	CatalogVisibility                types.String                             `tfsdk:"catalog_visibility"`
 	CustomIntakeFields               []tfTypes.CustomIntakeField              `tfsdk:"custom_intake_fields"`
 	DefaultEntitlement               *tfTypes.EntitlementRefInput             `tfsdk:"default_entitlement"`
+	EligibilityClientMessage         types.String                             `tfsdk:"eligibility_client_message"`
+	EligibilityCondition             jsontypes.Normalized                     `tfsdk:"eligibility_condition"`
 	InAppStore                       types.Bool                               `tfsdk:"in_app_store"`
 	RedirectURL                      types.String                             `tfsdk:"redirect_url"`
 	RequestInstructions              types.String                             `tfsdk:"request_instructions"`
@@ -216,6 +220,26 @@ func (r *AppAppstoreSettingsResource) Schema(ctx context.Context, req resource.S
 				},
 				Description: `Entitlement to pre-select on the access-request form. Must belong to this app. Omitted or set to ` + "`" + `null` + "`" + `, the pre-selection is cleared.`,
 			},
+			"eligibility_client_message": schema.StringAttribute{
+				Optional:    true,
+				Description: `The message shown to the requester when ` + "`" + `eligibility_condition` + "`" + ` rejects a request. At most 2,000 characters. Omitted or set to ` + "`" + `null` + "`" + `, Lumos shows its default message. Requires request eligibility to be enabled for your organization.`,
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(2000),
+					custom_stringvalidators.LeaveOutToClear(),
+				},
+			},
+			"eligibility_condition": schema.StringAttribute{
+				CustomType: jsontypes.NormalizedType{},
+				Computed:   true,
+				Optional:   true,
+				PlanModifiers: []planmodifier.String{
+					custom_stringplanmodifier.ConditionFollowsLegacyWebhook(),
+				},
+				MarkdownDescription: `Who can request this app, as a Lumos condition written with ` + "`" + `jsonencode` + "`" + `. A request that doesn't match is rejected before it's created, with ` + "`" + `eligibility_client_message` + "`" + `. Entitlements use it unless they override it. Omitted or set to ` + "`" + `null` + "`" + `, the condition is removed. Requires request eligibility to be enabled for your organization; otherwise the apply fails with ` + "`" + `eligibility.not_enabled` + "`" + `.` + "\n" +
+					`` + "\n" +
+					`A condition is a single check, ` + "`" + `{ attribute = { label = "<name>", value = "<path>" }, <operator> = <value> }` + "`" + `, or checks combined with ` + "`" + `and` + "`" + `, ` + "`" + `or` + "`" + ` and ` + "`" + `not` + "`" + `. Accepted attributes: ` + "`" + `identity.groups[*].external_id` + "`" + ` and ` + "`" + `requester.groups[*].external_id` + "`" + ` with ` + "`" + `contains_any` + "`" + ` (a list of ` + "`" + `{ label, value }` + "`" + ` groups, by the ID the group has in its app); ` + "`" + `requester.uuid` + "`" + ` with ` + "`" + `exists` + "`" + `; ` + "`" + `product_area` + "`" + ` with ` + "`" + `contains_any` + "`" + `; and ` + "`" + `webhook.responses["<webhook ID>"]` + "`" + ` with ` + "`" + `equals = "ACCEPT"` + "`" + `, not inside a ` + "`" + `not` + "`" + `. Give every attribute and value as ` + "`" + `{ label, value }` + "`" + `, the form Lumos reads back.` + "\n" +
+					`Parsed as JSON.`,
+			},
 			"in_app_store": schema.BoolAttribute{
 				Required:    true,
 				Description: `Whether this app is listed in the App Store catalog. A listed app needs at least one admin in ` + "`" + `admins` + "`" + `.`,
@@ -235,8 +259,18 @@ func (r *AppAppstoreSettingsResource) Schema(ctx context.Context, req resource.S
 				},
 			},
 			"request_validation_webhook_uuid": schema.StringAttribute{
-				Optional:    true,
-				Description: `UUID of the inline webhook called to validate access requests. Omitted or set to ` + "`" + `null` + "`" + `, the webhook is cleared.`,
+				Computed: true,
+				Optional: true,
+				PlanModifiers: []planmodifier.String{
+					custom_stringplanmodifier.LegacyWebhookFollowsCondition(),
+				},
+				DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+				Description:        `Deprecated: use ` + "`" + `eligibility_condition` + "`" + `. UUID of the inline webhook called to validate access requests. Omitted or set to ` + "`" + `null` + "`" + `, the webhook is cleared. While request eligibility is enabled for your organization, setting it sets ` + "`" + `eligibility_condition` + "`" + ` to that webhook accepting the request. Can't be set together with ` + "`" + `eligibility_condition` + "`" + `.`,
+				Validators: []validator.String{
+					stringvalidator.ConflictsWith(path.Expressions{
+						path.MatchRelative().AtParent().AtName("eligibility_condition"),
+					}...),
+				},
 			},
 			"time_based_access": schema.SingleNestedAttribute{
 				Computed: true,

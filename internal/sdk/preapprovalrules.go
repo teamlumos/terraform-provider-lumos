@@ -22,16 +22,13 @@ import (
 // PreApprovalRules -
 // A pre-approval rule pre-approves matching access requests for an app.
 //
-//   - `GET /v1/apps/{app_uuid}/pre-approval-rules` lists an app's rules, and `POST` on the same path
+//   - `GET /v1/apps/{app_id}/pre-approval-rules` lists an app's rules, and `POST` on the same path
 //     creates one.
-//   - `GET`, `PATCH`, and `DELETE` on `/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}`
+//   - `GET`, `PATCH`, and `DELETE` on `/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}`
 //     read, update, and delete one.
 //
 // If the app has been merged into another app, these endpoints work on the rules of the app it was
 // merged into.
-//
-// Lumos enables condition-based pre-approval rules per organization, separately from the rest of v1,
-// so contact your Lumos representative to turn them on.
 type PreApprovalRules struct {
 	rootSDK          *Lumos
 	sdkConfiguration config.SDKConfiguration
@@ -71,7 +68,7 @@ func (s *PreApprovalRules) GetPreApprovalRule(ctx context.Context, request opera
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -329,7 +326,7 @@ func (s *PreApprovalRules) UpdatePreApprovalRule(ctx context.Context, request op
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -588,7 +585,7 @@ func (s *PreApprovalRules) DeletePreApprovalRule(ctx context.Context, request op
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_uuid}/pre-approval-rules/{pre_approval_rule_id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_id}/pre-approval-rules/{pre_approval_rule_id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -827,7 +824,7 @@ func (s *PreApprovalRules) ListPreApprovalRules(ctx context.Context, request ope
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_uuid}/pre-approval-rules", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_id}/pre-approval-rules", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -1132,7 +1129,7 @@ func (s *PreApprovalRules) CreatePreApprovalRule(ctx context.Context, request op
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_uuid}/pre-approval-rules", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/v1/apps/{app_id}/pre-approval-rules", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}

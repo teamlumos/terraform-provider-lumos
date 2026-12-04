@@ -32,7 +32,7 @@ func (e *SyncType) UnmarshalJSON(data []byte) error {
 	}
 }
 
-// TriggerSyncInput - Body of `POST /v1/apps/{app_uuid}:sync`.
+// TriggerSyncInput - Body of `POST /v1/apps/{app_id}:sync`.
 type TriggerSyncInput struct {
 	// Which sync to run. Required. Today only `full-sync` (a full integration sync that re-pulls accounts, groups, and entitlements) is supported; any other value is rejected with 400. The field is required even with one value so the contract stays stable as more sync kinds are added.
 	SyncType SyncType `json:"sync_type"`

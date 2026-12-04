@@ -49,7 +49,7 @@ func (r *AppCategoriesDataSource) Schema(ctx context.Context, req datasource.Sch
 					Attributes: map[string]schema.Attribute{
 						"label": schema.StringAttribute{
 							Computed:    true,
-							Description: `The category name. This is the exact string the ` + "`" + `category` + "`" + ` field reports on ` + "`" + `GET /v1/apps` + "`" + ` and ` + "`" + `GET /v1/apps/{app_uuid}` + "`" + `.`,
+							Description: `The category name. This is the exact string the ` + "`" + `category` + "`" + ` field reports on ` + "`" + `GET /v1/apps` + "`" + ` and ` + "`" + `GET /v1/apps/{app_id}` + "`" + `.`,
 						},
 					},
 				},
