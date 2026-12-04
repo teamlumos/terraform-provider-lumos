@@ -254,6 +254,11 @@ actions:
   - target: $["components"]["schemas"]["AppCreateInput","AppUpdateInput"]["properties"]["request_instructions"]
     update:
       x-speakeasy-terraform-ignore: true
+  # Only an update sets status, so it stays read-only. Left in, every update
+  # would send the status from state, undoing a change made since the refresh.
+  - target: $["components"]["schemas"]["AppUpdateInput"]["properties"]["status"]
+    update:
+      x-speakeasy-terraform-ignore: true
   # The post-approval message follows the config on any app: omitted, it
   # plans null, and the appUpdateBody hook sends null, which removes it. The
   # description goes on the request schemas: the app data sources show the
