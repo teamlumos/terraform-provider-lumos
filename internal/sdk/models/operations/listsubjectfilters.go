@@ -9,24 +9,24 @@ import (
 )
 
 type ListSubjectFiltersRequest struct {
-	// The access review's ID.
-	ReviewUUID string `pathParam:"style=simple,explode=false,name=review_uuid"`
-	// The app review's ID. An app review is one app within the access review that `review_uuid` names.
-	AppReviewUUID string `pathParam:"style=simple,explode=false,name=app_review_uuid"`
+	// The access review's ID, which `GET /v1/access-reviews` returns as `id`.
+	AccessReviewID string `pathParam:"style=simple,explode=false,name=access_review_id"`
+	// The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`.
+	AppReviewID string `pathParam:"style=simple,explode=false,name=app_review_id"`
 }
 
-func (l *ListSubjectFiltersRequest) GetReviewUUID() string {
+func (l *ListSubjectFiltersRequest) GetAccessReviewID() string {
 	if l == nil {
 		return ""
 	}
-	return l.ReviewUUID
+	return l.AccessReviewID
 }
 
-func (l *ListSubjectFiltersRequest) GetAppReviewUUID() string {
+func (l *ListSubjectFiltersRequest) GetAppReviewID() string {
 	if l == nil {
 		return ""
 	}
-	return l.AppReviewUUID
+	return l.AppReviewID
 }
 
 type ListSubjectFiltersResponse struct {

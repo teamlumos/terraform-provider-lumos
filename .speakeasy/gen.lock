@@ -1,12 +1,12 @@
 lockVersion: 2.0.0
 id: c7830d5c-39eb-428e-bde1-daaba29fa325
 management:
-  docChecksum: 16f62f7fbd57ecd62d7c7cd4f40121bc
+  docChecksum: cbccb9f69aaa4638c5a626d5e909b903
   docVersion: 0.1.0
   speakeasyVersion: 1.800.1
   generationVersion: 2.943.0
-  releaseVersion: 1.0.0
-  configChecksum: 59da0ca3562be60aef9db5679c250c6e
+  releaseVersion: 1.0.1
+  configChecksum: 87d42196babce860ec6880afe7f9d87b
 persistentEdits:
   generation_id: 9e9c7775-27d2-4db1-8dfe-bf8627f74482
   pristine_commit_hash: e8e8a9d0e34c0c0e114532211563fa3e4a455925
@@ -16,6 +16,7 @@ features:
     additionalDependencies: 0.1.0
     constsAndDefaults: 0.3.2
     core: 3.48.3
+    deprecations: 2.82.0
     formatBinary: 0.2.0
     globalSecurity: 2.82.3
     globalServerURLs: 2.83.2
@@ -245,6 +246,8 @@ trackedFiles:
   internal/provider/types/custom_attribute.go: {}
   internal/provider/types/custom_attribute_definition.go: {}
   internal/provider/types/custom_intake_field.go: {}
+  internal/provider/types/eligibility_client_message_override_eligibility_client_message.go: {}
+  internal/provider/types/eligibility_condition.go: {}
   internal/provider/types/entitlement_output.go: {}
   internal/provider/types/entitlement_ref_input.go: {}
   ? internal/provider/types/entitlement_time_based_access_override_patch_input_time_based_access_override_entitlement_time_based_access_override_patch_input.go
@@ -253,9 +256,9 @@ trackedFiles:
   internal/provider/types/inline_webhook.go: {}
   internal/provider/types/input_parameter_schema.go: {}
   internal/provider/types/integration_catalog_output.go: {}
-  internal/provider/types/json_schema.go: {}
   internal/provider/types/output_parameter_schema.go: {}
   internal/provider/types/pre_approval_rule.go: {}
+  internal/provider/types/returned_fields.go: {}
   internal/provider/types/user.go: {}
   internal/provider/types/user_role.go: {}
   internal/provider/types/user_with_custom_attributes.go: {}
@@ -350,10 +353,12 @@ trackedFiles:
     id: 19b5a8d3586b
     pristine_git_object: a9f759712336ba0bd5def231a22816ff2b5afc3f
   internal/sdk/models/operations/adduserrole.go: {}
+  internal/sdk/models/operations/assignreviewers.go: {}
   internal/sdk/models/operations/completetask.go: {}
   internal/sdk/models/operations/createentitlement.go: {}
   internal/sdk/models/operations/createknowledgecontext.go: {}
   internal/sdk/models/operations/createpreapprovalrule.go: {}
+  internal/sdk/models/operations/createskill.go: {}
   internal/sdk/models/operations/createtaskcomment.go: {}
   internal/sdk/models/operations/createworkflow.go: {}
   internal/sdk/models/operations/deleteentitlement.go: {}
@@ -379,13 +384,16 @@ trackedFiles:
   internal/sdk/models/operations/getknowledgecontext.go: {}
   internal/sdk/models/operations/getoperation.go: {}
   internal/sdk/models/operations/getpreapprovalrule.go: {}
+  internal/sdk/models/operations/getskill.go: {}
   internal/sdk/models/operations/getsubject.go: {}
   internal/sdk/models/operations/gettask.go: {}
   internal/sdk/models/operations/getworkflow.go: {}
+  internal/sdk/models/operations/launchappreview.go: {}
   internal/sdk/models/operations/listaccountentitlements.go: {}
   internal/sdk/models/operations/listaccounts.go: {}
   internal/sdk/models/operations/listappcategories.go: {}
   internal/sdk/models/operations/listappentitlements.go: {}
+  internal/sdk/models/operations/listappscopefilters.go: {}
   internal/sdk/models/operations/listcustomattributedefinitionconfigs.go: {}
   internal/sdk/models/operations/listcustomattributedefinitions.go: {}
   internal/sdk/models/operations/listentitlementaccounts.go: {}
@@ -396,7 +404,11 @@ trackedFiles:
   internal/sdk/models/operations/listintegrationsv1.go: {}
   internal/sdk/models/operations/listknowledgecontext.go: {}
   internal/sdk/models/operations/listpreapprovalrules.go: {}
+  internal/sdk/models/operations/listscopefilters.go: {}
+  internal/sdk/models/operations/listskills.go: {}
   internal/sdk/models/operations/listsubjectfilters.go: {}
+  internal/sdk/models/operations/listsubjectfiltervalues.go: {}
+  internal/sdk/models/operations/listsubjects.go: {}
   internal/sdk/models/operations/listtaskactions.go: {}
   internal/sdk/models/operations/listtasks.go: {}
   internal/sdk/models/operations/listuserroles.go: {}
@@ -406,6 +418,7 @@ trackedFiles:
     id: 6d0d29414e00
     pristine_git_object: 4eee00c3da3d8711a8b4e8e8a62086a204f78b9b
   internal/sdk/models/operations/performtaskaction.go: {}
+  internal/sdk/models/operations/putskillfile.go: {}
   internal/sdk/models/operations/reassigntask.go: {}
   internal/sdk/models/operations/removeuserrole.go: {}
   internal/sdk/models/operations/setappapprovalworkflow.go: {}
@@ -416,22 +429,31 @@ trackedFiles:
   internal/sdk/models/operations/setentitlementprovisioningworkflow.go: {}
   internal/sdk/models/operations/syncappreview.go: {}
   internal/sdk/models/operations/triggerappsyncv1.go: {}
+  internal/sdk/models/operations/unassignreviewers.go: {}
   internal/sdk/models/operations/updateentitlement.go: {}
   internal/sdk/models/operations/updateentitlementappstoresettings.go: {}
   internal/sdk/models/operations/updateknowledgecontext.go: {}
   internal/sdk/models/operations/updatepreapprovalrule.go: {}
   internal/sdk/models/operations/updateworkflow.go: {}
+  internal/sdk/models/operations/v1addappstoaccessreview.go: {}
   internal/sdk/models/operations/v1cancelaccessrequest.go: {}
   internal/sdk/models/operations/v1canceluseroffboarding.go: {}
   internal/sdk/models/operations/v1createaccesspolicy.go: {}
+  internal/sdk/models/operations/v1createaccesspolicydraft.go: {}
   internal/sdk/models/operations/v1createaccessrequest.go: {}
+  internal/sdk/models/operations/v1createaccessreview.go: {}
   internal/sdk/models/operations/v1createapp.go: {}
   internal/sdk/models/operations/v1createuseroffboarding.go: {}
   internal/sdk/models/operations/v1deleteaccesspolicy.go: {}
+  internal/sdk/models/operations/v1deleteaccesspolicydraft.go: {}
+  internal/sdk/models/operations/v1deleteaccessreview.go: {}
+  internal/sdk/models/operations/v1deleteaccessreviewapp.go: {}
   internal/sdk/models/operations/v1deleteapp.go: {}
   internal/sdk/models/operations/v1disconnectapp.go: {}
   internal/sdk/models/operations/v1getaccesspolicy.go: {}
+  internal/sdk/models/operations/v1getaccesspolicydraft.go: {}
   internal/sdk/models/operations/v1getaccessrequest.go: {}
+  internal/sdk/models/operations/v1getaccessreview.go: {}
   internal/sdk/models/operations/v1getapp.go: {}
   internal/sdk/models/operations/v1getappadmins.go: {}
   internal/sdk/models/operations/v1getappentitlementappstorecatalog.go: {}
@@ -442,19 +464,26 @@ trackedFiles:
   internal/sdk/models/operations/v1getinfo.go: {}
   internal/sdk/models/operations/v1getuser.go: {}
   internal/sdk/models/operations/v1getuseroffboarding.go: {}
+  internal/sdk/models/operations/v1ignoreapp.go: {}
   internal/sdk/models/operations/v1listaccesspolicies.go: {}
   internal/sdk/models/operations/v1listaccessrequests.go: {}
+  internal/sdk/models/operations/v1listaccessreviews.go: {}
   internal/sdk/models/operations/v1listactivitylogs.go: {}
   internal/sdk/models/operations/v1listapps.go: {}
   internal/sdk/models/operations/v1listidentityevents.go: {}
   internal/sdk/models/operations/v1listuseraccounts.go: {}
+  internal/sdk/models/operations/v1listuseroffboardings.go: {}
   internal/sdk/models/operations/v1listusers.go: {}
   internal/sdk/models/operations/v1patchaccesspolicy.go: {}
+  internal/sdk/models/operations/v1patchaccesspolicydraft.go: {}
   internal/sdk/models/operations/v1patchappstoresettings.go: {}
+  internal/sdk/models/operations/v1publishaccesspolicydraft.go: {}
   internal/sdk/models/operations/v1removeappfromappstore.go: {}
   internal/sdk/models/operations/v1removeentitlementfromappstore.go: {}
+  internal/sdk/models/operations/v1restoreapp.go: {}
   internal/sdk/models/operations/v1setappadmins.go: {}
   internal/sdk/models/operations/v1updateaccesspolicy.go: {}
+  internal/sdk/models/operations/v1updateaccessreview.go: {}
   internal/sdk/models/operations/v1updateapp.go: {}
   internal/sdk/models/operations/v1uploadaccounts.go: {}
   internal/sdk/models/shared/accesspolicyappinput.go:
@@ -463,6 +492,9 @@ trackedFiles:
   internal/sdk/models/shared/accesspolicyappoutput.go:
     id: cada176284ca
     pristine_git_object: 0d3aaf41e8fef8fbacb6e05760a4f96865db903d
+  internal/sdk/models/shared/accesspolicycreateinput.go: {}
+  internal/sdk/models/shared/accesspolicydraftoutput.go: {}
+  internal/sdk/models/shared/accesspolicydraftpatchinput.go: {}
   internal/sdk/models/shared/accesspolicyentitlementoutput.go: {}
   internal/sdk/models/shared/accesspolicyinput.go:
     id: 66a4dd52cdc6
@@ -481,6 +513,10 @@ trackedFiles:
   internal/sdk/models/shared/accessrequestcustomfield.go: {}
   internal/sdk/models/shared/accessrequestentitlement.go: {}
   internal/sdk/models/shared/accessrequestlistoutput.go: {}
+  internal/sdk/models/shared/accessreview.go: {}
+  internal/sdk/models/shared/accessreviewcreateinput.go: {}
+  internal/sdk/models/shared/accessreviewlistresponse.go: {}
+  internal/sdk/models/shared/accessreviewpatchinput.go: {}
   internal/sdk/models/shared/account.go:
     id: 9a214a8640b4
     pristine_git_object: 84ecef11edfdefceaa7f43b6d435887cc9c5024f
@@ -513,16 +549,25 @@ trackedFiles:
   internal/sdk/models/shared/applistoutput.go: {}
   internal/sdk/models/shared/appprovisioningworkflowbinding.go: {}
   internal/sdk/models/shared/appresponse.go: {}
+  internal/sdk/models/shared/appreview.go: {}
+  internal/sdk/models/shared/appreviewcreateinput.go: {}
+  internal/sdk/models/shared/appreviewpatchinput.go: {}
+  internal/sdk/models/shared/appreviewremovalworkflowinput.go: {}
+  internal/sdk/models/shared/appreviewsaddinput.go: {}
+  internal/sdk/models/shared/appreviewsummary.go: {}
   internal/sdk/models/shared/appstorecatalogappresponse.go: {}
   internal/sdk/models/shared/appstorecataloglistoutput.go: {}
   internal/sdk/models/shared/appstorecatalogsettingsresponse.go: {}
   internal/sdk/models/shared/appstoresettingspatchinput.go: {}
   internal/sdk/models/shared/appstoresettingsresponse.go: {}
   internal/sdk/models/shared/appupdateinput.go: {}
+  internal/sdk/models/shared/assignreviewersinput.go: {}
   internal/sdk/models/shared/attributev1input.go: {}
   internal/sdk/models/shared/baseapp.go: {}
   internal/sdk/models/shared/bodycreateknowledgecontext.go: {}
   internal/sdk/models/shared/bodyupdateknowledgecontext.go: {}
+  internal/sdk/models/shared/bulkactionresult.go: {}
+  internal/sdk/models/shared/createskillinput.go: {}
   internal/sdk/models/shared/customattribute.go:
     id: 9dad24736676
     pristine_git_object: 2ed1d6ed3cf49c4faa1308f827a6680992b8e036
@@ -530,15 +575,15 @@ trackedFiles:
   internal/sdk/models/shared/customattributeconfiglistoutput.go: {}
   internal/sdk/models/shared/customattributedefinition.go: {}
   internal/sdk/models/shared/customattributedefinitionlistoutput.go: {}
-  internal/sdk/models/shared/customattributescopefilterinput.go: {}
   internal/sdk/models/shared/customintakefield.go: {}
   internal/sdk/models/shared/customintakefieldpatchinput.go: {}
   internal/sdk/models/shared/customintakefieldtype.go: {}
-  internal/sdk/models/shared/datetimescopefilterinput.go: {}
   internal/sdk/models/shared/disconnectintegrationoutput.go:
     id: e580bf2279a5
     pristine_git_object: e383771108e62df88c7f59b6af773db8d77505e0
   internal/sdk/models/shared/domainaccountlistoutput.go: {}
+  internal/sdk/models/shared/eligibilityclientmessageinput.go: {}
+  internal/sdk/models/shared/eligibilitycondition.go: {}
   internal/sdk/models/shared/entitlementapprovalworkflowbinding.go: {}
   internal/sdk/models/shared/entitlementappstorecataloglistoutput.go: {}
   internal/sdk/models/shared/entitlementappstorecatalogoutput.go: {}
@@ -556,6 +601,8 @@ trackedFiles:
   internal/sdk/models/shared/entitlementv1input.go: {}
   internal/sdk/models/shared/errortype.go: {}
   internal/sdk/models/shared/evidencerequiredby.go: {}
+  internal/sdk/models/shared/existingassignees.go: {}
+  internal/sdk/models/shared/filter.go: {}
   internal/sdk/models/shared/filterdatatype.go: {}
   internal/sdk/models/shared/filteroperator.go: {}
   internal/sdk/models/shared/filteroption.go: {}
@@ -579,12 +626,20 @@ trackedFiles:
   internal/sdk/models/shared/integrationconnectionschemaoutput.go: {}
   internal/sdk/models/shared/knowledgecontextoutput.go: {}
   internal/sdk/models/shared/knowledgeproductscope.go: {}
+  internal/sdk/models/shared/launchappreviewinput.go: {}
   internal/sdk/models/shared/listknowledgecontextoutput.go: {}
+  internal/sdk/models/shared/listskillsoutput.go: {}
+  internal/sdk/models/shared/omittedfilter.go: {}
+  internal/sdk/models/shared/omittedfilterreason.go: {}
   internal/sdk/models/shared/operationenvelope.go: {}
   internal/sdk/models/shared/operationerror.go: {}
   internal/sdk/models/shared/operationoutput.go: {}
   internal/sdk/models/shared/outputparameterschema.go: {}
+  internal/sdk/models/shared/ownerreferenceinput.go: {}
+  internal/sdk/models/shared/ownersinput.go: {}
+  internal/sdk/models/shared/ownersoutput.go: {}
   internal/sdk/models/shared/performtaskactioninput.go: {}
+  internal/sdk/models/shared/positionalweekday.go: {}
   internal/sdk/models/shared/preapprovalrule.go: {}
   internal/sdk/models/shared/preapprovalruleinput.go:
     id: dbba198cd025
@@ -593,20 +648,31 @@ trackedFiles:
   internal/sdk/models/shared/preapprovalruleupdateinput.go:
     id: 118590d111f0
     pristine_git_object: 35e3d12f1e4b065d09b78b29b12a5729a315adda
+  internal/sdk/models/shared/putskillfileinput.go: {}
   internal/sdk/models/shared/reassigntaskinput.go: {}
+  internal/sdk/models/shared/recurrenceconfig.go: {}
+  internal/sdk/models/shared/recurrenceconfiginput.go: {}
   internal/sdk/models/shared/removalerror.go: {}
   internal/sdk/models/shared/removalitsmticket.go: {}
   internal/sdk/models/shared/removalmethod.go: {}
   internal/sdk/models/shared/removalstatus.go: {}
-  internal/sdk/models/shared/scalarscopefilterinput.go: {}
+  internal/sdk/models/shared/removalworkflowref.go: {}
+  internal/sdk/models/shared/reviewerstrategy.go: {}
+  internal/sdk/models/shared/scopefiltersresponse.go: {}
   internal/sdk/models/shared/security.go:
     id: 9098af98367e
     pristine_git_object: 21cdf3447a1ccee37928345efcd480f861d07514
+  internal/sdk/models/shared/skillfileinput.go: {}
+  internal/sdk/models/shared/skillfileoutput.go: {}
+  internal/sdk/models/shared/skilllistitemoutput.go: {}
+  internal/sdk/models/shared/skilloutput.go: {}
   internal/sdk/models/shared/subject.go: {}
   internal/sdk/models/shared/subjectassignee.go: {}
   internal/sdk/models/shared/subjectentitlement.go: {}
   internal/sdk/models/shared/subjectevidence.go: {}
   internal/sdk/models/shared/subjectfiltersresponse.go: {}
+  internal/sdk/models/shared/subjectfiltervaluesresponse.go: {}
+  internal/sdk/models/shared/subjectlistresponse.go: {}
   internal/sdk/models/shared/subjectremoval.go: {}
   internal/sdk/models/shared/subjecttype.go: {}
   internal/sdk/models/shared/syncappreviewinput.go: {}
@@ -621,12 +687,14 @@ trackedFiles:
   internal/sdk/models/shared/timebasedaccessoption.go: {}
   internal/sdk/models/shared/timebasedaccessoverrideoption.go: {}
   internal/sdk/models/shared/triggersyncinput.go: {}
+  internal/sdk/models/shared/unassignreviewersinput.go: {}
   internal/sdk/models/shared/user.go:
     id: 9a5b526115dc
     pristine_git_object: 4ceb64e1c4da8c73dbe974296350fab996deee8d
   internal/sdk/models/shared/useraccountlistoutput.go: {}
   internal/sdk/models/shared/userlistoutput.go: {}
   internal/sdk/models/shared/useroffboardinginput.go: {}
+  internal/sdk/models/shared/useroffboardinglistoutput.go: {}
   internal/sdk/models/shared/useroffboardingoutput.go: {}
   internal/sdk/models/shared/userrole.go: {}
   internal/sdk/models/shared/userroleaddoutput.go: {}
@@ -653,6 +721,7 @@ trackedFiles:
   internal/sdk/retry/config.go:
     id: 7ea5fa9128b6
     pristine_git_object: e037358f6d9673f99cf752cd6865f62744f0febf
+  internal/sdk/skills.go: {}
   internal/sdk/tasks.go: {}
   internal/sdk/types/bigint.go:
     id: fc530b70337e
@@ -1583,7 +1652,7 @@ examples:
           page_size: 100
       responses:
         "200":
-          application/json: {"access_policies": [{"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "published", "is_enabled": false, "apps": [{"id": "<id>", "is_preapproved": false, "entitlements": [{"id": "<id>"}]}], "access_condition": {}, "is_everyone_condition": true}]}
+          application/json: {"access_policies": [{"name": "<value>", "business_justification": "<value>", "apps": [{"id": "<id>", "is_preapproved": false, "entitlements": [{"id": "<id>"}]}], "access_condition": {}, "id": "<id>", "status": "published", "is_enabled": false, "is_everyone_condition": true}]}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
         "500":
@@ -1591,10 +1660,10 @@ examples:
   v1CreateAccessPolicy:
     speakeasy-default-v1-create-access-policy:
       requestBody:
-        application/json: {"name": "Company-wide Slack access", "business_justification": "Everyone at the company uses Slack.", "status": "published", "is_enabled": true, "is_everyone_condition": true, "apps": [{"id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "is_preapproved": true}]}
+        application/json: {"name": "Engineering GitHub access", "business_justification": "Engineers need GitHub to review and ship code.", "status": "published", "is_enabled": true, "access_condition": {"attribute": "identity.team", "equals": "Engineering"}, "is_everyone_condition": false, "apps": [{"id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "is_preapproved": false}], "owners": {"users": [{"id": "3c4d5e6f-7081-9012-cdef-123456789012"}], "groups": [{"id": "4d5e6f70-8192-0123-def1-234567890123"}]}}
       responses:
         "201":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "published", "is_enabled": true, "apps": [], "is_everyone_condition": false}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "published", "is_enabled": true, "is_everyone_condition": false}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
         "500":
@@ -1606,7 +1675,7 @@ examples:
           access_policy_id: "<id>"
       responses:
         "200":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "draft", "is_enabled": true, "apps": [], "is_everyone_condition": true}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "draft", "is_enabled": true, "is_everyone_condition": true}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":
@@ -1630,7 +1699,7 @@ examples:
         application/json: {"name": "Company-wide Slack access", "business_justification": "Everyone at the company uses Slack.", "status": "published", "is_enabled": true, "is_everyone_condition": true, "apps": [{"id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "is_preapproved": true}]}
       responses:
         "200":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "published", "is_enabled": true, "apps": [], "is_everyone_condition": true}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "published", "is_enabled": true, "is_everyone_condition": true}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
         "500":
@@ -1644,7 +1713,7 @@ examples:
         application/json: {"name": "Company-wide Slack access"}
       responses:
         "200":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "draft", "is_enabled": false, "apps": [{"id": "<id>", "is_preapproved": false, "entitlements": [{"id": "<id>"}]}], "is_everyone_condition": false}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [{"id": "<id>", "is_preapproved": false, "entitlements": [{"id": "<id>"}]}], "id": "<id>", "status": "draft", "is_enabled": false, "is_everyone_condition": false}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
         "500":
@@ -1703,8 +1772,10 @@ examples:
         path:
           review_uuid: "<id>"
           app_review_uuid: "<id>"
+          access_review_id: "<id>"
+          app_review_id: "<id>"
       requestBody:
-        application/json: {"scope_filters": [{"group": "EMPLOYMENT_STATUS", "name": "Employment Status", "label": "Inactive", "value": "INACTIVE"}], "skip_new_data": true}
+        application/json: {"filters": [{"field": "employment_status", "operator": "EQ", "values": ["inactive"]}], "skip_new_data": true}
       responses:
         "202":
           application/json: {"operation": {"id": "<id>", "done": false}}
@@ -1718,6 +1789,8 @@ examples:
         path:
           review_uuid: "<id>"
           app_review_uuid: "<id>"
+          access_review_id: "<id>"
+          app_review_id: "<id>"
       responses:
         "200":
           application/json: {}
@@ -1732,6 +1805,9 @@ examples:
           review_uuid: "<id>"
           app_review_uuid: "<id>"
           subject_uuid: "<id>"
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+          subject_id: "<id>"
       responses:
         "200":
           application/json: {"id": "<id>", "subject_type": "account-entitlement", "decision": "pending"}
@@ -1840,6 +1916,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"id": "<id>"}
@@ -1852,6 +1929,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"label_override": "My internal tool", "description_override": "Hand-rolled deploy dashboard."}
       responses:
@@ -1866,6 +1944,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "400":
           application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
@@ -1878,6 +1957,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"allow_permission_selection": false, "allow_multiple_permission_selection": false, "time_based_access": {}, "in_app_store": false, "catalog_visibility": "visible"}
@@ -1890,6 +1970,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"in_app_store": true, "catalog_visibility": "visible", "request_instructions": "Pick the role you need and say what it's for.", "allow_permission_selection": true, "allow_multiple_permission_selection": true, "allowed_requester_group_uuids": ["4d5e6f70-8192-0123-def0-234567890123"], "time_based_access": {"options": ["7 days", "30 days"], "default": "7 days"}}
       responses:
@@ -1904,6 +1985,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
         query:
           page_size: 100
       responses:
@@ -1918,6 +2000,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
         query:
           page_size: 100
       responses:
@@ -1932,6 +2015,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"workflow_id": "<id>"}
@@ -1944,6 +2028,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"workflow_id": "5e6f7081-9203-1234-ef01-345678901234"}
       responses:
@@ -1958,6 +2043,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"workflow_id": "<id>"}
@@ -1970,6 +2056,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"workflow_id": "5e6f7081-9203-1234-ef01-345678901234"}
       responses:
@@ -1984,6 +2071,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"workflow_id": "<id>"}
@@ -1996,6 +2084,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"workflow_id": "5e6f7081-9203-1234-ef01-345678901234"}
       responses:
@@ -2010,6 +2099,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"id": "<id>", "app_class_id": "<id>", "disconnected": false}
@@ -2022,6 +2112,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"sync_type": "full-sync", "skip_first_sync_review": false}
       responses:
@@ -2049,7 +2140,7 @@ examples:
         application/json: {"app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "label": "Editor"}
       responses:
         "201":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "google-workspace-quick-inbox"}
+          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "unique_identifier": "<value>", "source": "google-workspace-quick-inbox"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
         "500":
@@ -2061,7 +2152,7 @@ examples:
           entitlement_uuid: "<id>"
       responses:
         "200":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "microsoft-gcc"}
+          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "unique_identifier": "<value>", "source": "microsoft-gcc"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":
@@ -2075,7 +2166,7 @@ examples:
         application/json: {"label": "Viewer"}
       responses:
         "200":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "jumpcloud"}
+          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "unique_identifier": "<value>", "source": "jumpcloud"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":
@@ -2415,6 +2506,7 @@ examples:
         path:
           app_uuid: "<id>"
           pre_approval_rule_id: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"id": "<id>", "app_id": "<id>", "justification": "<value>"}
@@ -2428,6 +2520,7 @@ examples:
         path:
           app_uuid: "<id>"
           pre_approval_rule_id: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {}
       responses:
@@ -2443,6 +2536,7 @@ examples:
         path:
           app_uuid: "<id>"
           pre_approval_rule_id: "<id>"
+          app_id: "<id>"
       responses:
         "400":
           application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
@@ -2453,6 +2547,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
         query:
           page_size: 100
       responses:
@@ -2467,6 +2562,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"justification": "<value>", "condition": "<value>"}
       responses:
@@ -2695,6 +2791,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
   v1RemoveEntitlementFromAppStore:
     speakeasy-default-v1-remove-entitlement-from-app-store:
       parameters:
@@ -2705,6 +2802,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"admins": []}
@@ -2717,6 +2815,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"admins": [{"id": "1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f809", "type": "user"}, {"id": "4d5e6f70-8192-0123-def0-234567890123", "type": "group"}]}
       responses:
@@ -2762,6 +2861,339 @@ examples:
           application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
         "500":
           application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
+  v1CreateAccessPolicyDraft:
+    speakeasy-default-v1-create-access-policy-draft:
+      parameters:
+        path:
+          access_policy_id: "<id>"
+      responses:
+        "201":
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [{"id": "<id>"}], "access_condition": {}, "is_everyone_condition": false}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
+  v1GetAccessPolicyDraft:
+    speakeasy-default-v1-get-access-policy-draft:
+      parameters:
+        path:
+          access_policy_id: "<id>"
+      responses:
+        "200":
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "access_condition": {}, "is_everyone_condition": false}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+  v1PatchAccessPolicyDraft:
+    speakeasy-default-v1-patch-access-policy-draft:
+      parameters:
+        path:
+          access_policy_id: "<id>"
+      requestBody:
+        application/json: {"name": "Company-wide Slack access"}
+      responses:
+        "200":
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [{"id": "<id>"}], "access_condition": {}, "is_everyone_condition": false}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
+  v1DeleteAccessPolicyDraft:
+    speakeasy-default-v1-delete-access-policy-draft:
+      parameters:
+        path:
+          access_policy_id: "<id>"
+      responses:
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+  v1PublishAccessPolicyDraft:
+    speakeasy-default-v1-publish-access-policy-draft:
+      parameters:
+        path:
+          access_policy_id: "<id>"
+      responses:
+        "200":
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "draft", "is_enabled": false, "is_everyone_condition": true}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+  assignReviewers:
+    speakeasy-default-assign-reviewers:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+      requestBody:
+        application/json: {"filters": [{"field": "employment_status", "operator": "EQ", "values": ["active"]}], "strategy": "manager"}
+      responses:
+        "200":
+          application/json: {"matched_count": 346415, "applied_count": 531256}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "permission", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "permission", "code": "<value>"}}
+  unassignReviewers:
+    speakeasy-default-unassign-reviewers:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+      requestBody:
+        application/json: {"filters": [{"field": "reviewer", "operator": "EQ", "values": ["user:0b6f1c1e-5d6b-4c1a-9f0e-2a7f3d9c8b11"]}]}
+      responses:
+        "200":
+          application/json: {"matched_count": 32943, "applied_count": 785169}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+  v1ListAccessReviews:
+    speakeasy-default-v1-list-access-reviews:
+      parameters:
+        query:
+          page_size: 50
+      responses:
+        "200":
+          application/json: {"access_reviews": [{"id": "<id>", "url": "https://awful-apricot.name", "name": "<value>", "status": "scheduled", "creation_path": "cli"}]}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+  v1CreateAccessReview:
+    speakeasy-default-v1-create-access-review:
+      requestBody:
+        application/json: {"name": "Q4 2026 access review", "deadline_at": "2026-12-31T23:59:59Z", "apps": [{"app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "review_type": "accounts"}, {"app_id": "2b3c4d5e-6f70-8901-bcde-f12345678901", "review_type": "entitlements"}]}
+      responses:
+        "202":
+          application/json: {"operation": {"id": "<id>", "done": false}}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+  v1GetAccessReview:
+    speakeasy-default-v1-get-access-review:
+      parameters:
+        path:
+          access_review_id: "<id>"
+      responses:
+        "200":
+          application/json: {"id": "<id>", "url": "https://sick-density.com", "name": "<value>", "status": "in-preparation", "creation_path": "recurrence"}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
+  v1UpdateAccessReview:
+    speakeasy-default-v1-update-access-review:
+      parameters:
+        path:
+          access_review_id: "<id>"
+      requestBody:
+        application/json: {"deadline_at": "2027-01-15T23:59:59Z"}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "url": "https://stingy-presume.com", "name": "<value>", "status": "scheduled-in-preparation", "creation_path": "recurrence"}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "permission", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "permission", "code": "<value>"}}
+  v1DeleteAccessReview:
+    speakeasy-default-v1-delete-access-review:
+      parameters:
+        path:
+          access_review_id: "<id>"
+      responses:
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
+  v1AddAppsToAccessReview:
+    speakeasy-default-v1-add-apps-to-access-review:
+      parameters:
+        path:
+          access_review_id: "<id>"
+      requestBody:
+        application/json: {"apps": [{"app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "review_type": "entitlements"}]}
+      responses:
+        "202":
+          application/json: {"operation": {"id": "<id>", "done": true}}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+  v1DeleteAccessReviewApp:
+    speakeasy-default-v1-delete-access-review-app:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+      responses:
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+  launchAppReview:
+    speakeasy-default-launch-app-review:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+      requestBody:
+        application/json: {}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "status": "in-review"}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
+  listScopeFilters:
+    speakeasy-default-list-scope-filters:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+  listAppScopeFilters:
+    speakeasy-default-list-app-scope-filters:
+      parameters:
+        path:
+          app_id: "<id>"
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
+  listSubjectFilterValues:
+    speakeasy-default-list-subject-filter-values:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+          field: "<value>"
+        query:
+          page_size: 50
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+  listSubjects:
+    speakeasy-default-list-subjects:
+      parameters:
+        path:
+          access_review_id: "<id>"
+          app_review_id: "<id>"
+        query:
+          page_size: 50
+      responses:
+        "200":
+          application/json: {}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
+  v1IgnoreApp:
+    speakeasy-default-v1-ignore-app:
+      parameters:
+        path:
+          app_id: "<id>"
+      responses:
+        "200":
+          application/json: {"id": "<id>"}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+  v1RestoreApp:
+    speakeasy-default-v1-restore-app:
+      parameters:
+        path:
+          app_id: "<id>"
+      responses:
+        "200":
+          application/json: {"id": "<id>"}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "permission", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "permission", "code": "<value>"}}
+  listSkills:
+    speakeasy-default-list-skills:
+      parameters:
+        query:
+          enabled_state: "any"
+          include_files: true
+          page_size: 10
+      responses:
+        "200":
+          application/json: {"skills": [{"id": "<id>", "title": "<value>", "description": "humidity notwithstanding safeguard engage outlandish willfully provided behest up hastily", "is_default": false, "is_enabled": false, "updated_at": "2024-11-10T12:49:34.867Z", "files": [{"path": "/home/user/dir", "content": "<value>"}]}]}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+  createSkill:
+    speakeasy-default-create-skill:
+      requestBody:
+        application/json: {"title": "vendor-onboarding", "files": [{"path": "SKILL.md", "content": "---\nname: vendor-onboarding\ndescription: Onboard a new vendor.\n---\n\nFollow references/setup.md."}, {"path": "references/setup.md", "content": "1. Request the vendor's W-9."}]}
+      responses:
+        "201":
+          application/json: {"id": "<id>", "title": "<value>", "description": null, "is_default": false, "is_enabled": true, "updated_at": "2026-06-27T05:20:33.311Z", "files": [{"path": "/opt/share", "content": "<value>"}]}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "conflict", "code": "<value>"}}
+  getSkill:
+    speakeasy-default-get-skill:
+      parameters:
+        path:
+          title: "<value>"
+      responses:
+        "200":
+          application/json: {"id": "<id>", "title": "<value>", "description": "pinstripe bob who ouch except flashy", "is_default": true, "is_enabled": false, "updated_at": null, "files": [{"path": "/Applications", "content": "<value>"}]}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+  putSkillFile:
+    speakeasy-default-put-skill-file:
+      parameters:
+        path:
+          skill_id: "<id>"
+          path: "/boot/defaults"
+      requestBody:
+        application/json: {"content": "<value>"}
+      responses:
+        "200":
+          application/json: {"id": "<id>", "title": "<value>", "description": "meh gaseous continually since helpfully ah", "is_default": false, "is_enabled": true, "updated_at": "2025-07-08T22:53:40.304Z", "files": [{"path": "/usr/bin", "content": "<value>"}]}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+  v1ListUserOffboardings:
+    speakeasy-default-v1-list-user-offboardings:
+      parameters:
+        query:
+          page_size: 100
+      responses:
+        "200":
+          application/json: {"user_offboardings": [{"id": "<id>", "user_id": "<id>", "status": "expired", "scheduled_at": "2025-01-09T00:40:20.246Z", "created_at": null, "cancelled_at": "2026-05-22T22:21:07.278Z", "completed_at": "2024-04-16T20:53:21.705Z"}]}
+        "400":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
+        "500":
+          application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
 examplesVersion: 1.0.2
 generatedTests: {}
 generatedFiles:

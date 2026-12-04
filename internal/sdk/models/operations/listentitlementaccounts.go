@@ -9,7 +9,7 @@ import (
 )
 
 type ListEntitlementAccountsRequest struct {
-	// The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_uuid}/entitlements` return as `id`.
+	// The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`.
 	EntitlementUUID string `pathParam:"style=simple,explode=false,name=entitlement_uuid"`
 	// Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it.
 	PageToken *string `queryParam:"style=form,explode=true,name=page_token"`

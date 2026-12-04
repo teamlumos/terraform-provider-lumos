@@ -29,6 +29,7 @@ type UsersDataSource struct {
 
 // UsersDataSourceModel describes the data model.
 type UsersDataSourceModel struct {
+	AppID      types.String                       `queryParam:"style=form,explode=true,name=app_id" tfsdk:"app_id"`
 	ExactMatch types.Bool                         `queryParam:"style=form,explode=true,name=exact_match" tfsdk:"exact_match"`
 	Expand     []types.String                     `queryParam:"style=form,explode=true,name=expand" tfsdk:"expand"`
 	Search     types.String                       `queryParam:"style=form,explode=true,name=search" tfsdk:"search"`
@@ -46,6 +47,10 @@ func (r *UsersDataSource) Schema(ctx context.Context, req datasource.SchemaReque
 		MarkdownDescription: "Users in the organization that match `search`, which is required.",
 
 		Attributes: map[string]schema.Attribute{
+			"app_id": schema.StringAttribute{
+				Optional:    true,
+				Description: `Only return users who have at least one account on this app. If the app has been merged into another app, this returns the users with an account on the app it was merged into. Returns 404 if ` + "`" + `app_id` + "`" + ` is unknown in your organization.`,
+			},
 			"exact_match": schema.BoolAttribute{
 				Optional:    true,
 				Description: `Only return users whose name or email equals ` + "`" + `search` + "`" + ` exactly.`,

@@ -14,6 +14,7 @@ Users in the organization that match `search`, which is required.
 
 ```terraform
 data "lumos_users" "my_users" {
+  app_id      = "...my_app_id..."
   exact_match = false
   expand = [
     "..."
@@ -27,6 +28,7 @@ data "lumos_users" "my_users" {
 
 ### Optional
 
+- `app_id` (String) Only return users who have at least one account on this app. If the app has been merged into another app, this returns the users with an account on the app it was merged into. Returns 404 if `app_id` is unknown in your organization.
 - `exact_match` (Boolean) Only return users whose name or email equals `search` exactly.
 - `expand` (List of String) Fields to expand. Supported fields: custom_attributes.
 - `search` (String) Search for users by name or email.

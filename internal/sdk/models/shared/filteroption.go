@@ -16,8 +16,10 @@ type FilterOption struct {
 	Datatype FilterDataType `json:"datatype"`
 	// Operators this field accepts.
 	Operators []FilterOperator `json:"operators,omitzero"`
-	// Values this field accepts, for a field drawn from a fixed set. Empty when the field accepts free-form values.
+	// Values this field accepts, for a field drawn from a fixed set. Empty when the field accepts free-form values. When `discovery_endpoint` is set, holds only the values the resource defines itself, such as `none`, if it has any.
 	Values []FilterValue `json:"values,omitzero"`
+	// Where to page through this field's values when they are too many to list here. It is a relative URL with every scoping parameter the server already knows filled in. Narrow and page it with the query parameters that endpoint documents. Reading it needs that endpoint's own permission. Send an item's `value`, or its `id` when the endpoint is a v1 collection. Absent for a field that needs none.
+	DiscoveryEndpoint *string `json:"discovery_endpoint,omitzero"`
 }
 
 func (f FilterOption) MarshalJSON() ([]byte, error) {
@@ -64,4 +66,11 @@ func (f *FilterOption) GetValues() []FilterValue {
 		return nil
 	}
 	return f.Values
+}
+
+func (f *FilterOption) GetDiscoveryEndpoint() *string {
+	if f == nil {
+		return nil
+	}
+	return f.DiscoveryEndpoint
 }

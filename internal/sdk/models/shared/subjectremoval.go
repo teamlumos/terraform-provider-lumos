@@ -14,8 +14,8 @@ type SubjectRemoval struct {
 	Assignees []SubjectAssignee `json:"assignees,omitzero"`
 	// Why the last removal attempt failed, if one did. Null when the run recorded no reason, which a `failed` status does not by itself guarantee.
 	Error *RemovalError `json:"error,omitzero"`
-	// The ITSM ticket tracking this removal. Requires `expand=removal.itsm_ticket`.
-	ItsmTicket *RemovalItsmTicket `json:"itsm_ticket,omitzero"`
+	// Every ITSM ticket filed for this removal, in order: the removal's own ticket, the tickets of the manual tasks it raised (oldest first), and a ticket recorded by the older removal process. Empty when none was filed.
+	ItsmTickets []RemovalItsmTicket `json:"itsm_tickets,omitzero"`
 }
 
 func (s SubjectRemoval) MarshalJSON() ([]byte, error) {
@@ -57,9 +57,9 @@ func (s *SubjectRemoval) GetError() *RemovalError {
 	return s.Error
 }
 
-func (s *SubjectRemoval) GetItsmTicket() *RemovalItsmTicket {
+func (s *SubjectRemoval) GetItsmTickets() []RemovalItsmTicket {
 	if s == nil {
 		return nil
 	}
-	return s.ItsmTicket
+	return s.ItsmTickets
 }

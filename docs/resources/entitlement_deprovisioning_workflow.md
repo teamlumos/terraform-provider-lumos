@@ -35,7 +35,7 @@ resource "lumos_entitlement_deprovisioning_workflow" "this" {
 
 ### Required
 
-- `entitlement_id` (String) The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_uuid}/entitlements` return as `id`. Requires replacement if changed.
+- `entitlement_id` (String) The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. Requires replacement if changed.
 - `workflow_id` (String) UUID of the workflow to associate.
 
 ## Import

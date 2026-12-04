@@ -109,7 +109,7 @@ func (r *WorkflowStepsDataSource) Schema(ctx context.Context, req datasource.Sch
 								Attributes: map[string]schema.Attribute{
 									"key": schema.StringAttribute{
 										Computed:    true,
-										Description: `The namespaced reference to this output, for example 'createApp.id'. A downstream step's inputs can use this reference.`,
+										Description: `The output's key, for example 'createApp.id'. A downstream step's inputs reference it as 'steps.' followed by the key, for example 'steps.createApp.id'.`,
 									},
 									"label": schema.StringAttribute{
 										Computed:    true,
@@ -121,7 +121,7 @@ func (r *WorkflowStepsDataSource) Schema(ctx context.Context, req datasource.Sch
 									},
 								},
 							},
-							Description: `The outputs this step produces, keyed by namespaced reference (for example 'createApp.id'). Downstream steps can reference these outputs. Absent for steps that have no outputs.`,
+							Description: `The outputs this step produces, by key (for example 'createApp.id'). Downstream steps reference an output as 'steps.' followed by its key. Absent for steps that have no outputs.`,
 						},
 						"step": schema.StringAttribute{
 							Computed:    true,

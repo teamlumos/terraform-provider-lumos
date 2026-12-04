@@ -40,7 +40,9 @@ func newInlineWebhooks(rootSDK *Lumos, sdkConfig config.SDKConfiguration, hooks 
 }
 
 // ListInlineWebhooks - List Inline Webhooks
-// List the inline webhooks configured for your organization. These are the webhooks an app's AppStore settings reference by `request_validation_webhook_uuid`.
+// List the inline webhooks configured for your organization. An app's or entitlement's AppStore settings reference a request-validation webhook in `eligibility_condition`, as `webhook.responses["<webhook ID>"]`, or by the deprecated `request_validation_webhook_uuid`, the only one available without request eligibility enabled for your organization.
+//
+// A workflow's `provisioning_webhook` step takes a `provisioning` webhook's ID as its `provisioning_webhook_id` input, and a `deprovisioning_webhook` step takes a `deprovisioning` webhook's ID as its `deprovisioning_webhook_id` input. A later step can reference a field in the provisioning webhook's `returned_fields` as `steps.<step label>.<field>`, or as `steps.provisioningWebhook.<field>` while the step has no label.
 //
 // Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
 func (s *InlineWebhooks) ListInlineWebhooks(ctx context.Context, request operations.ListInlineWebhooksRequest, opts ...operations.Option) (*operations.ListInlineWebhooksResponse, error) {

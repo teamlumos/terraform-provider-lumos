@@ -3,7 +3,7 @@
 package shared
 
 type SubjectEntitlement struct {
-	// The entitlement's ID.
+	// The entitlement's ID, which `GET /v1/apps/{app_id}/entitlements` returns as `id`. Null when the entitlement has been removed from the app since the review imported it.
 	ID *string `json:"id,omitzero"`
 	// The entitlement's name in the app.
 	Label *string `json:"label,omitzero"`

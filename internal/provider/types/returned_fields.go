@@ -2,5 +2,5 @@
 
 package types
 
-type JSONSchema struct {
+type ReturnedFields struct {
 }

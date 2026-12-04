@@ -72,9 +72,14 @@ resource "lumos_app_appstore_settings" "okta" {
 - `allowed_requester_group_uuids` (Set of String) UUIDs of the groups whose members may request this app. Omitted or set to `null`, it's cleared to an empty set, which lets anyone in the organization request it.
 - `custom_intake_fields` (Attributes Set) The complete set of custom intake fields, matched by `reference_key`. Order in the config has no effect. Fields left out of the set are deleted. Omitted or set to `null`, it's cleared to an empty set, which deletes all of them. (see [below for nested schema](#nestedatt--custom_intake_fields))
 - `default_entitlement` (Attributes) Entitlement to pre-select on the access-request form. Must belong to this app. Omitted or set to `null`, the pre-selection is cleared. (see [below for nested schema](#nestedatt--default_entitlement))
+- `eligibility_client_message` (String) The message shown to the requester when `eligibility_condition` rejects a request. At most 2,000 characters. Omitted or set to `null`, Lumos shows its default message. Requires request eligibility to be enabled for your organization.
+- `eligibility_condition` (String) Who can request this app, as a Lumos condition written with `jsonencode`. A request that doesn't match is rejected before it's created, with `eligibility_client_message`. Entitlements use it unless they override it. Omitted or set to `null`, the condition is removed. Requires request eligibility to be enabled for your organization; otherwise the apply fails with `eligibility.not_enabled`.
+
+A condition is a single check, `{ attribute = { label = "<name>", value = "<path>" }, <operator> = <value> }`, or checks combined with `and`, `or` and `not`. Accepted attributes: `identity.groups[*].external_id` and `requester.groups[*].external_id` with `contains_any` (a list of `{ label, value }` groups, by the ID the group has in its app); `requester.uuid` with `exists`; `product_area` with `contains_any`; and `webhook.responses["<webhook ID>"]` with `equals = "ACCEPT"`, not inside a `not`. Give every attribute and value as `{ label, value }`, the form Lumos reads back.
+Parsed as JSON.
 - `redirect_url` (String) If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Max 2048 characters. Omitted or set to `null`, the redirect is cleared.
 - `request_instructions` (String) Custom instructions shown on the access-request form. Omitted or set to `null`, the instructions are cleared.
-- `request_validation_webhook_uuid` (String) UUID of the inline webhook called to validate access requests. Omitted or set to `null`, the webhook is cleared.
+- `request_validation_webhook_uuid` (String, Deprecated) Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests. Omitted or set to `null`, the webhook is cleared. While request eligibility is enabled for your organization, setting it sets `eligibility_condition` to that webhook accepting the request. Can't be set together with `eligibility_condition`.
 - `time_based_access` (Attributes) Time-based access options and the pre-selected default. Omitted or set to `null`, the options are cleared to an empty list and the default to `null`. (see [below for nested schema](#nestedatt--time_based_access))
 
 <a id="nestedatt--admins"></a>
@@ -154,6 +159,61 @@ resource "lumos_app_appstore_settings" "okta" {
 * **Import the settings instead of creating the resource.** `ignore_changes` only takes effect once the settings are in state. Creating the resource for an app that already has settings clears the ignored ones the config leaves out. Add an `import` block for the app's settings before the first apply.
 * **Updates resend ignored settings.** An update sends the value Lumos had when Terraform planned, so a UI edit made between `terraform plan` and `terraform apply` is overwritten.
 * **Required settings** such as `catalog_visibility` can be ignored, but the config must still set them. Terraform keeps the value Lumos has.
+
+## Request eligibility
+
+`eligibility_condition` decides who can request the app: a request that doesn't match is rejected before it's created, and the requester sees `eligibility_client_message`. Entitlements use the app's condition and message unless they override them in `lumos_entitlement_appstore_settings`.
+
+```terraform
+# Only members of the Engineering or SRE groups can request GitHub; anyone
+# else sees the client message. The group values are the groups' IDs in the
+# app they come from.
+resource "lumos_app_appstore_settings" "github" {
+  app_id                              = lumos_app.github.id
+  in_app_store                        = true
+  catalog_visibility                  = "visible"
+  allow_permission_selection          = true
+  allow_multiple_permission_selection = false
+  admins                              = [{ id = var.it_admins_group_id, type = "group" }]
+
+  eligibility_condition = jsonencode({
+    attribute = { label = "Groups", value = "identity.groups[*].external_id" }
+    contains_any = [
+      { label = "Engineering", value = "<engineering group id>" },
+      { label = "SRE", value = "<sre group id>" },
+    ]
+  })
+  eligibility_client_message = "GitHub is only available to Engineering and SRE. Ask in #it-help."
+}
+```
+
+* **Request eligibility must be enabled for your organization.** Otherwise an apply that sets `eligibility_condition` or `eligibility_client_message` fails with `eligibility.not_enabled`.
+* **Write the condition with `jsonencode`.** Whitespace and key order don't matter: a condition that differs from Lumos's only in formatting plans no change.
+* **The condition and message follow the config.** Omitted or set to `null`, the condition is removed, so anyone can request the app, and the message goes back to Lumos's default.
+* **`request_validation_webhook_uuid` is deprecated.** While request eligibility is enabled, the webhook is another way to write the condition: setting it sets `eligibility_condition` to that webhook accepting the request, and it reads back only while the condition is exactly that check. Set one or the other, not both. The one the config leaves out keeps its current value in the plan while the one it sets is unchanged, and is `(known after apply)` when that one changes.
+
+### Moving from the webhook to a condition
+
+Replace `request_validation_webhook_uuid` with the condition it stands for. Lumos labels that condition with the webhook's name, so a config that uses the same label plans no change. A different label works the same way; the first apply only changes the label.
+
+```terraform
+# Replaces request_validation_webhook_uuid = "<webhook id>" with the
+# condition it stands for, labeled with the webhook's name as Lumos labels
+# it. The plan after the change shows no change to the settings.
+resource "lumos_app_appstore_settings" "okta" {
+  app_id                              = lumos_app.okta.id
+  in_app_store                        = true
+  catalog_visibility                  = "visible"
+  allow_permission_selection          = true
+  allow_multiple_permission_selection = false
+  admins                              = [{ id = var.it_admins_group_id, type = "group" }]
+
+  eligibility_condition = jsonencode({
+    attribute = { label = "<webhook name>", value = "webhook.responses[\"<webhook id>\"]" }
+    equals    = "ACCEPT"
+  })
+}
+```
 
 ## Destroy behavior
 

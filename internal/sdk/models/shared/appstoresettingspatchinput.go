@@ -85,8 +85,16 @@ type AppStoreSettingsPatchInput struct {
 	AllowedRequesterGroupUuids []string `json:"allowed_requester_group_uuids,omitzero"`
 	// Time-based access options and the pre-selected default. Omitted or set to `null`, the options are cleared to an empty list and the default to `null`.
 	TimeBasedAccess *TimeBasedAccessPatchInput `json:"time_based_access,omitzero"`
-	// UUID of the inline webhook called to validate access requests. Omitted or set to `null`, the webhook is cleared.
+	// Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests. Omitted or set to `null`, the webhook is cleared. While request eligibility is enabled for your organization, setting it sets `eligibility_condition` to that webhook accepting the request. Can't be set together with `eligibility_condition`.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
+	// Who can request this app, as a Lumos condition written with `jsonencode`. A request that doesn't match is rejected before it's created, with `eligibility_client_message`. Entitlements use it unless they override it. Omitted or set to `null`, the condition is removed. Requires request eligibility to be enabled for your organization; otherwise the apply fails with `eligibility.not_enabled`.
+	//
+	// A condition is a single check, `{ attribute = { label = "<name>", value = "<path>" }, <operator> = <value> }`, or checks combined with `and`, `or` and `not`. Accepted attributes: `identity.groups[*].external_id` and `requester.groups[*].external_id` with `contains_any` (a list of `{ label, value }` groups, by the ID the group has in its app); `requester.uuid` with `exists`; `product_area` with `contains_any`; and `webhook.responses["<webhook ID>"]` with `equals = "ACCEPT"`, not inside a `not`. Give every attribute and value as `{ label, value }`, the form Lumos reads back.
+	EligibilityCondition any `json:"eligibility_condition,omitzero"`
+	// The message shown to the requester when `eligibility_condition` rejects a request. At most 2,000 characters. Omitted or set to `null`, Lumos shows its default message. Requires request eligibility to be enabled for your organization.
+	EligibilityClientMessage *string `json:"eligibility_client_message,omitzero"`
 	// If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Max 2048 characters. Omitted or set to `null`, the redirect is cleared.
 	RedirectURL *string `json:"redirect_url,omitzero"`
 	// Entitlement to pre-select on the access-request form. Must belong to this app. Omitted or set to `null`, the pre-selection is cleared.
@@ -160,6 +168,20 @@ func (a *AppStoreSettingsPatchInput) GetRequestValidationWebhookUUID() *string {
 		return nil
 	}
 	return a.RequestValidationWebhookUUID
+}
+
+func (a *AppStoreSettingsPatchInput) GetEligibilityCondition() any {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityCondition
+}
+
+func (a *AppStoreSettingsPatchInput) GetEligibilityClientMessage() *string {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityClientMessage
 }
 
 func (a *AppStoreSettingsPatchInput) GetRedirectURL() *string {

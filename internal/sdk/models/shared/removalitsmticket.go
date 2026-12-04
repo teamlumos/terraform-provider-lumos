@@ -3,15 +3,15 @@
 package shared
 
 type RemovalItsmTicket struct {
-	// The ticket's ID in the ITSM system.
-	ExternalID string `json:"external_id"`
+	// The ticket's ID in the ITSM system. Null for a ticket known only by its link.
+	ExternalID *string `json:"external_id,omitzero"`
 	// A link to the ticket.
 	URL *string `json:"url,omitzero"`
 }
 
-func (r *RemovalItsmTicket) GetExternalID() string {
+func (r *RemovalItsmTicket) GetExternalID() *string {
 	if r == nil {
-		return ""
+		return nil
 	}
 	return r.ExternalID
 }

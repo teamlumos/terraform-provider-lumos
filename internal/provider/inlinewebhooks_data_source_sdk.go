@@ -25,6 +25,11 @@ func (r *InlineWebhooksDataSourceModel) RefreshFromSharedInlineWebhookListOutput
 			inlineWebhooks.Description = types.StringPointerValue(inlineWebhooksItem.Description)
 			inlineWebhooks.ID = types.StringValue(inlineWebhooksItem.ID)
 			inlineWebhooks.Name = types.StringValue(inlineWebhooksItem.Name)
+			if inlineWebhooksItem.ReturnedFields == nil {
+				inlineWebhooks.ReturnedFields = nil
+			} else {
+				inlineWebhooks.ReturnedFields = &tfTypes.ReturnedFields{}
+			}
 			inlineWebhooks.Type = types.StringValue(string(inlineWebhooksItem.Type))
 
 			r.InlineWebhooks = append(r.InlineWebhooks, inlineWebhooks)

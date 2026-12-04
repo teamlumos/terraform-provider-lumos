@@ -10,15 +10,15 @@ import (
 
 type V1UpdateAppRequest struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppUUID        string                `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID          string                `pathParam:"style=simple,explode=false,name=app_id"`
 	AppUpdateInput shared.AppUpdateInput `request:"mediaType=application/json"`
 }
 
-func (v *V1UpdateAppRequest) GetAppUUID() string {
+func (v *V1UpdateAppRequest) GetAppID() string {
 	if v == nil {
 		return ""
 	}
-	return v.AppUUID
+	return v.AppID
 }
 
 func (v *V1UpdateAppRequest) GetAppUpdateInput() shared.AppUpdateInput {

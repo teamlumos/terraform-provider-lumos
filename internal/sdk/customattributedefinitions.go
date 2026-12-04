@@ -28,9 +28,9 @@ import (
 // supplies it. Narrow the list with `source_type` to tell attributes synced from an app apart from
 // ones your team created, or with `app_id` to see only what a single app supplies.
 //
-// `GET /v1/custom-attribute-definitions/{id}` reads one definition by its `id`, and
-// `GET /v1/custom-attribute-definitions/{id}/configs` lists the configs behind it, highest priority
-// first.
+// `GET /v1/custom-attribute-definitions/{definition_id}` reads one definition by its `id`, and
+// `GET /v1/custom-attribute-definitions/{definition_id}/configs` lists the configs behind it,
+// highest priority first.
 type CustomAttributeDefinitions struct {
 	rootSDK          *Lumos
 	sdkConfiguration config.SDKConfiguration

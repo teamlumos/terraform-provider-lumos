@@ -19,4 +19,5 @@ type EntitlementOutput struct {
 	Label                         types.String                                 `tfsdk:"label"`
 	ProvisioningWorkflow          *EntitlementRefInput                         `tfsdk:"provisioning_workflow"`
 	Source                        types.String                                 `tfsdk:"source"`
+	UniqueIdentifier              types.String                                 `tfsdk:"unique_identifier"`
 }

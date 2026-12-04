@@ -9,7 +9,7 @@ import (
 )
 
 type UpdateEntitlementAppStoreSettingsRequest struct {
-	// The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_uuid}/entitlements` return as `id`.
+	// The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`.
 	EntitlementID                         string                                       `pathParam:"style=simple,explode=false,name=entitlement_uuid"`
 	EntitlementAppStoreSettingsPatchInput shared.EntitlementAppStoreSettingsPatchInput `request:"mediaType=application/json"`
 }
@@ -37,7 +37,7 @@ type UpdateEntitlementAppStoreSettingsResponse struct {
 	RawResponse *http.Response
 	// Successful Response
 	EntitlementAppStoreSettings *shared.EntitlementAppStoreSettings
-	// Bad Request
+	// Malformed request, or `eligibility_condition_override` or the client message when request eligibility isn't enabled for your organization (`eligibility.not_enabled`); `request_validation_webhook_uuid` together with `eligibility_condition_override` (`eligibility.conflicting_fields`); or a `eligibility_condition_override.condition` that uses an attribute, operator or webhook it can't (`validation_error`).
 	APIErrorEnvelope *shared.APIErrorEnvelope
 }
 

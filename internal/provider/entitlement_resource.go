@@ -5,6 +5,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -51,6 +52,7 @@ type EntitlementResourceModel struct {
 	Label                         types.String                                         `tfsdk:"label"`
 	ProvisioningWorkflow          *tfTypes.EntitlementRefInput                         `tfsdk:"provisioning_workflow"`
 	Source                        types.String                                         `tfsdk:"source"`
+	UniqueIdentifier              types.String                                         `tfsdk:"unique_identifier"`
 }
 
 func (r *EntitlementResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -99,9 +101,54 @@ func (r *EntitlementResource) Schema(ctx context.Context, req resource.SchemaReq
 						ElementType: types.StringType,
 						Description: `UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. Null means the entitlement inherits the app's groups.`,
 					},
+					"eligibility_client_message_override": schema.SingleNestedAttribute{
+						Computed: true,
+						PlanModifiers: []planmodifier.Object{
+							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+						},
+						Attributes: map[string]schema.Attribute{
+							"client_message": schema.StringAttribute{
+								Computed:    true,
+								Description: `The message shown to the requester when the condition rejects a request. ` + "`" + `null` + "`" + ` means the default message: "Your request for <app> - <entitlement> failed because you are not authorized."`,
+							},
+						},
+						Description: `This entitlement's own message for when its condition rejects a request, overriding the app's ` + "`" + `eligibility_client_message` + "`" + `. ` + "`" + `null` + "`" + ` means this entitlement inherits the app's. ` + "`" + `{"client_message": null}` + "`" + ` means the default message. Present only when request eligibility is enabled for your organization.`,
+					},
+					"eligibility_condition_override": schema.SingleNestedAttribute{
+						Computed: true,
+						PlanModifiers: []planmodifier.Object{
+							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+						},
+						Attributes: map[string]schema.Attribute{
+							"condition": schema.StringAttribute{
+								CustomType: jsontypes.NormalizedType{},
+								Computed:   true,
+								MarkdownDescription: `Who can request this. A request that doesn't match is rejected before it is created, with the client message. ` + "`" + `null` + "`" + ` means no condition: everyone can request it.` + "\n" +
+									`` + "\n" +
+									`A condition is either a single check or several checks combined. A single check looks like ` + "`" + `{"attribute": {"label": "<name>", "value": "<path>"}, "<operator>": <value>}` + "`" + ` and uses exactly one operator. To require every check to match, wrap them in ` + "`" + `{"and": [...]}` + "`" + `. To require at least one to match, wrap them in ` + "`" + `{"or": [...]}` + "`" + `. To match the opposite of a check, wrap it in ` + "`" + `{"not": {...}}` + "`" + `.` + "\n" +
+									`` + "\n" +
+									`` + "`" + `identity.*` + "`" + ` is the person who would get the access, whether they request it themselves or someone requests it for them. ` + "`" + `requester.*` + "`" + ` is the person who submits the request, who is the same person on a request for themselves.` + "\n" +
+									`` + "\n" +
+									`Only the attributes below are accepted, and each one accepts only the operators listed for it. Any other attribute or operator returns 400.` + "\n" +
+									`` + "\n" +
+									`- ` + "`" + `identity.groups[*].external_id` + "`" + ` and ` + "`" + `requester.groups[*].external_id` + "`" + ` accept ` + "`" + `contains_any` + "`" + `, alone or inside ` + "`" + `{"not": ...}` + "`" + `. The value is a non-empty list of ` + "`" + `{"label": "<group name>", "value": "<group ID>"}` + "`" + `, where the group ID is the ID the group has in the app it comes from. The check matches a person who belongs to any of the listed groups.` + "\n" +
+									`- ` + "`" + `requester.uuid` + "`" + ` accepts only ` + "`" + `exists` + "`" + `. ` + "`" + `true` + "`" + ` matches a request that has a requester; ` + "`" + `false` + "`" + ` matches one that has no requester, such as a request a workflow creates.` + "\n" +
+									`- ` + "`" + `product_area` + "`" + ` is where the request comes from. It accepts ` + "`" + `contains_any` + "`" + `, alone or inside ` + "`" + `not` + "`" + `, with a non-empty list of ` + "`" + `ACCESS_REVIEWS` + "`" + `, ` + "`" + `APPSTORE` + "`" + `, ` + "`" + `MOVER` + "`" + `, ` + "`" + `ATTRIBUTE_SYNC` + "`" + `, ` + "`" + `OFFBOARDING` + "`" + `, ` + "`" + `ONBOARDING` + "`" + `, ` + "`" + `PLATFORM` + "`" + `, ` + "`" + `SAVINGS` + "`" + `, ` + "`" + `ACCESS_POLICIES` + "`" + `, ` + "`" + `IDENTITY_INTELLIGENCE` + "`" + `.` + "\n" +
+									`- ` + "`" + `webhook.responses["<webhook ID>"]` + "`" + ` checks the response of one of your organization's request-validation webhooks (` + "`" + `GET /v1/inline-webhooks` + "`" + `), which is called when the request is evaluated. It accepts only ` + "`" + `equals` + "`" + ` with the value ` + "`" + `"ACCEPT"` + "`" + `, and can't be inside a ` + "`" + `not` + "`" + `. The check matches when the webhook accepts the request; a webhook that fails or doesn't answer in time doesn't match.` + "\n" +
+									`` + "\n" +
+									`On a request that has no requester, every ` + "`" + `requester.*` + "`" + ` check is false, including a negated one, except ` + "`" + `requester.uuid` + "`" + ` ` + "`" + `exists: false` + "`" + `.` + "\n" +
+									`Parsed as JSON.`,
+							},
+						},
+						Description: `This entitlement's own eligibility condition, overriding the app's ` + "`" + `eligibility_condition` + "`" + `. ` + "`" + `null` + "`" + ` means this entitlement inherits the app's. ` + "`" + `{"condition": null}` + "`" + ` means the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Present only when request eligibility is enabled for your organization.`,
+					},
 					"request_validation_webhook_uuid": schema.StringAttribute{
-						Computed:    true,
-						Description: `UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.`,
+						Computed: true,
+						PlanModifiers: []planmodifier.String{
+							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+						},
+						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+						Description:        `Deprecated: use ` + "`" + `eligibility_condition_override` + "`" + `. UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own. While request eligibility is enabled for your organization, it's the webhook only when ` + "`" + `eligibility_condition_override` + "`" + ` is exactly that webhook accepting the request.`,
 					},
 					"time_based_access_override": schema.SingleNestedAttribute{
 						Computed: true,
@@ -207,6 +254,13 @@ func (r *EntitlementResource) Schema(ctx context.Context, req resource.SchemaReq
 					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
 				},
 				Description: `How this entitlement was discovered. ` + "`" + `manual` + "`" + ` is created in Lumos; other values come from an upstream integration.`,
+			},
+			"unique_identifier": schema.StringAttribute{
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+				},
+				Description: `The entitlement's identifier within its app: the upstream system's ID for a synced entitlement, or one Lumos assigns for an entitlement created in Lumos. To give an uploaded account this entitlement, send this value as the entitlement's ` + "`" + `unique_identifier` + "`" + ` in ` + "`" + `POST /v1/accounts:upload` + "`" + `.`,
 			},
 		},
 	}

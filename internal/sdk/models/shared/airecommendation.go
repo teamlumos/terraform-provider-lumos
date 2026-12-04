@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-// AiRecommendationDecision - What the recommendation is, and how firmly it is held.
+// AiRecommendationDecision - What AI Assist recommends. A `suggest-` value recommends a decision and leaves it to the reviewer, and an `auto-` value is a decision AI Assist made itself. Neither prefix says how confident it is. `unclear` is no recommendation.
 type AiRecommendationDecision string
 
 const (
@@ -44,7 +44,7 @@ func (e *AiRecommendationDecision) UnmarshalJSON(data []byte) error {
 }
 
 type AiRecommendation struct {
-	// What the recommendation is, and how firmly it is held.
+	// What AI Assist recommends. A `suggest-` value recommends a decision and leaves it to the reviewer, and an `auto-` value is a decision AI Assist made itself. Neither prefix says how confident it is. `unclear` is no recommendation.
 	Decision AiRecommendationDecision `json:"decision"`
 	// The kind of finding behind the recommendation, e.g. `Unusual Access`. Free text — group on it, but do not branch on a fixed set.
 	DecisionCategory *string `json:"decision_category,omitzero"`
