@@ -6,6 +6,7 @@ import (
 	"context"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/models/operations"
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/models/shared"
 )
 
@@ -17,6 +18,19 @@ func (r *EntitlementImportResourceModel) RefreshFromSharedEntitlementImportOutpu
 	}
 
 	return diags
+}
+
+func (r *EntitlementImportResourceModel) ToOperationsDeleteEntitlementRequest(ctx context.Context) (*operations.DeleteEntitlementRequest, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var entitlementUUID string
+	entitlementUUID = r.ID.ValueString()
+
+	out := operations.DeleteEntitlementRequest{
+		EntitlementUUID: entitlementUUID,
+	}
+
+	return &out, diags
 }
 
 func (r *EntitlementImportResourceModel) ToSharedEntitlementImportInput(ctx context.Context) (*shared.EntitlementImportInput, diag.Diagnostics) {

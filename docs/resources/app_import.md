@@ -3,12 +3,12 @@
 page_title: "lumos_app_import Resource - terraform-provider-lumos"
 subcategory: ""
 description: |-
-  Imports an app an Okta app manages, by the app's ID in Okta. Destroy only removes it from state.
+  Imports an app an Okta app manages, by the app's ID in Okta. Destroy deprecates the app in Lumos; Okta keeps the app.
 ---
 
 # lumos_app_import (Resource)
 
-Imports an app an Okta app manages, by the app's ID in Okta. Destroy only removes it from state.
+Imports an app an Okta app manages, by the app's ID in Okta. Destroy deprecates the app in Lumos; Okta keeps the app.
 
 ## Example Usage
 

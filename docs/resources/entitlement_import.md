@@ -3,12 +3,12 @@
 page_title: "lumos_entitlement_import Resource - terraform-provider-lumos"
 subcategory: ""
 description: |-
-  Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy only removes it from state.
+  Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy deletes the entitlement in Lumos and deactivates the group there; Okta keeps the group.
 ---
 
 # lumos_entitlement_import (Resource)
 
-Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy only removes it from state.
+Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy deletes the entitlement in Lumos and deactivates the group there; Okta keeps the group.
 
 ## Example Usage
 

@@ -6,6 +6,7 @@ import (
 	"context"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/models/operations"
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/models/shared"
 )
 
@@ -17,6 +18,19 @@ func (r *AppImportResourceModel) RefreshFromSharedAppImportOutput(ctx context.Co
 	}
 
 	return diags
+}
+
+func (r *AppImportResourceModel) ToOperationsV1DeleteAppRequest(ctx context.Context) (*operations.V1DeleteAppRequest, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var appUUID string
+	appUUID = r.ID.ValueString()
+
+	out := operations.V1DeleteAppRequest{
+		AppUUID: appUUID,
+	}
+
+	return &out, diags
 }
 
 func (r *AppImportResourceModel) ToSharedAppImportInput(ctx context.Context) (*shared.AppImportInput, diag.Diagnostics) {

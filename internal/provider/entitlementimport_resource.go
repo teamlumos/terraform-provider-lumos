@@ -43,7 +43,7 @@ func (r *EntitlementImportResource) Metadata(ctx context.Context, req resource.M
 
 func (r *EntitlementImportResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy only removes it from state.",
+		MarkdownDescription: "Imports a group from an Okta app as an entitlement, by the group's ID in Okta. Destroy deletes the entitlement in Lumos and deactivates the group there; Okta keeps the group.",
 		Attributes: map[string]schema.Attribute{
 			"app_id": schema.StringAttribute{
 				Required: true,
@@ -224,7 +224,34 @@ func (r *EntitlementImportResource) Delete(ctx context.Context, req resource.Del
 		return
 	}
 
-	// Not Implemented; entity does not have a configured DELETE operation
+	ctx = withSensitiveValues(ctx, req.State)
+
+	request, requestDiags := data.ToOperationsDeleteEntitlementRequest(ctx)
+	resp.Diagnostics.Append(requestDiags...)
+
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	res, err := r.client.Entitlements.DeleteEntitlement(ctx, *request)
+	if err != nil {
+		resp.Diagnostics.AddError("failure to invoke API", redactSensitiveValues(ctx, err.Error()))
+		if res != nil && res.RawResponse != nil {
+			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
+		}
+		return
+	}
+	if res == nil {
+		resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res))
+		return
+	}
+	switch res.StatusCode {
+	case 204, 404:
+		break
+	default:
+		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
+		return
+	}
+
 }
 
 func (r *EntitlementImportResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {

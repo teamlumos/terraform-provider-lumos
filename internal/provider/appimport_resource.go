@@ -43,7 +43,7 @@ func (r *AppImportResource) Metadata(ctx context.Context, req resource.MetadataR
 
 func (r *AppImportResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Imports an app an Okta app manages, by the app's ID in Okta. Destroy only removes it from state.",
+		MarkdownDescription: "Imports an app an Okta app manages, by the app's ID in Okta. Destroy deprecates the app in Lumos; Okta keeps the app.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:    true,
@@ -224,7 +224,34 @@ func (r *AppImportResource) Delete(ctx context.Context, req resource.DeleteReque
 		return
 	}
 
-	// Not Implemented; entity does not have a configured DELETE operation
+	ctx = withSensitiveValues(ctx, req.State)
+
+	request, requestDiags := data.ToOperationsV1DeleteAppRequest(ctx)
+	resp.Diagnostics.Append(requestDiags...)
+
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	res, err := r.client.Apps.V1DeleteApp(ctx, *request)
+	if err != nil {
+		resp.Diagnostics.AddError("failure to invoke API", redactSensitiveValues(ctx, err.Error()))
+		if res != nil && res.RawResponse != nil {
+			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
+		}
+		return
+	}
+	if res == nil {
+		resp.Diagnostics.AddError("unexpected response from API", fmt.Sprintf("%v", res))
+		return
+	}
+	switch res.StatusCode {
+	case 202, 204, 404:
+		break
+	default:
+		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
+		return
+	}
+
 }
 
 func (r *AppImportResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
