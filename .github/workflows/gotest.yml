@@ -126,6 +126,9 @@ jobs:
           USER_EMAIL: ${{ vars.USER_EMAIL }}
           USER_ID: ${{ vars.USER_ID }}
           PERMISSION_ID: ${{ vars.PERMISSION_ID }}
+          # An app reserved for the tests that list it in the App Store. They
+          # make the token's user its only admin and leave it unlisted.
+          LUMOS_TEST_APPSTORE_APP_ID: ${{ vars.LUMOS_TEST_APPSTORE_APP_ID }}
 
   code_coverage:
     name: "Code coverage report"
