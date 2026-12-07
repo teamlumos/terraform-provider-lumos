@@ -65,16 +65,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@7b8cf10d4e4a01d4992d18a89f4d7dc5a3e6d6f4 # v4.3.0
         with:
           go-version: ^1.22
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
         with:
+          terraform_version: 1.17.3
           terraform_wrapper: false
 
       # When you execute your unit tests, make sure to use the "-coverprofile" flag to write a
@@ -95,7 +96,7 @@ jobs:
           PERMISSION_ID: ${{ vars.PERMISSION_ID }}
 
       - name: Archive code coverage results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: code-coverage
           path: coverage.txt # Make sure to use the same file name you chose for the "-coverprofile" in the "Test" step
@@ -110,10 +111,10 @@ jobs:
       pull-requests: write # write permission needed to comment on PR
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       
       - name: Setup Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@7b8cf10d4e4a01d4992d18a89f4d7dc5a3e6d6f4 # v4.3.0
         with:
           go-version: ^1.22
       
@@ -136,14 +137,14 @@ jobs:
       
       - name: Generate coverage report (with baseline)
         if: steps.check_baseline.outputs.baseline_exists == 'true'
-        uses: fgrosse/go-coverage-report@v1.0.2
+        uses: fgrosse/go-coverage-report@ff33f0f3f96d20ecb97198100852d2af288094ff # v1.0.2
         with:
           coverage-artifact-name: "code-coverage"
           coverage-file-name: "coverage.txt"
       
       - name: Generate coverage report (no baseline)
         if: steps.check_baseline.outputs.baseline_exists == 'false' || steps.check_baseline.outcome == 'failure'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: code-coverage
           path: .
