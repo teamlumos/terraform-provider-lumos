@@ -72,11 +72,19 @@ jobs:
         with:
           go-version: ^1.22
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
-        with:
-          terraform_version: 1.17.3
-          terraform_wrapper: false
+      # TODO(SECPLAT-1691): switch back to hashicorp/setup-terraform once https://github.com/hashicorp/setup-terraform/issues/556 is resolved and the action checks its downloads itself. Until then we install Terraform and check it against a hash recorded before the Dec 5 2026 HashiCorp key compromise. If you bump TF_VERSION, take the new hash from a source other than releases.hashicorp.com.
+      - name: Install Terraform (hash-verified)
+        env:
+          TF_VERSION: 1.17.3
+          TF_SHA256: c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510 # terraform_1.17.3_linux_amd64.zip
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/tf.zip" "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip"
+          echo "${TF_SHA256}  $RUNNER_TEMP/tf.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/tf.zip" -d "$RUNNER_TEMP/tf"
+          echo "$RUNNER_TEMP/tf" >> "$GITHUB_PATH"
+
+      - name: Terraform version
+        run: terraform version
 
       # When you execute your unit tests, make sure to use the "-coverprofile" flag to write a
       # coverage profile to a file. You will need the name of the file (e.g. "coverage.txt")
