@@ -256,21 +256,23 @@ func TestAccEntitlementAppStoreSettingsAppUnlisted(t *testing.T) {
 	appID := testAccOptionalEnv(t, "LUMOS_TEST_APPSTORE_APP_ID")
 	label := "tf-acc-" + acctest.RandString(8)
 
+	// A listed app needs an admin, so the token's user is its admin.
 	app := func(listed bool) string {
-		return providerConfig() + fmt.Sprintf(`
+		return providerConfig() + testAccCurrentUser + fmt.Sprintf(`
 resource "lumos_app_appstore_settings" "listed" {
   app_id                              = %[1]q
   in_app_store                        = %[2]t
   catalog_visibility                  = "visible"
   allow_permission_selection          = true
   allow_multiple_permission_selection = false
+  %[4]s
 }
 
 resource "lumos_entitlement" "test" {
   app_id = %[1]q
   label  = %[3]q
 }
-`, appID, listed, label)
+`, appID, listed, label, testAccAdmins)
 	}
 	settings := `
 resource "lumos_entitlement_appstore_settings" "test" {
