@@ -100,7 +100,7 @@ actions:
       x-speakeasy-entity-operation: App#update
   - target: $["paths"]["/v1/apps/{app_uuid}"]["delete"]
     update:
-      x-speakeasy-entity-operation: App#delete
+      x-speakeasy-entity-operation: [App#delete, AppImport#delete]
   - target: $["paths"]["/v1/apps/{app_uuid}"][*]["parameters"][?@.name=="app_uuid"]
     update:
       x-speakeasy-match: id
@@ -458,7 +458,7 @@ actions:
       x-speakeasy-entity-operation: Entitlement#update
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}"]["delete"]
     update:
-      x-speakeasy-entity-operation: Entitlement#delete
+      x-speakeasy-entity-operation: [Entitlement#delete, EntitlementImport#delete]
   - target: $["paths"]["/v1/entitlements/{entitlement_uuid}"][*]["parameters"][?@.name=="entitlement_uuid"]
     update:
       x-speakeasy-match: id
@@ -520,8 +520,8 @@ actions:
   # resource "lumos_entitlement_import" and "lumos_app_import": create fetches
   # the group or app from Okta by its Okta ID when Lumos doesn't have it yet.
   # They keep only their inputs and the ID: a read by ID would bring the whole
-  # lumos_entitlement or lumos_app schema, so there's none. There is no delete,
-  # so destroy only forgets it.
+  # lumos_entitlement or lumos_app schema, so there's none. Destroy calls the
+  # entitlement's or app's DELETE, which only changes Lumos.
   - target: $["components"]["schemas"]
     update:
       EntitlementImportOutput:
@@ -553,7 +553,8 @@ actions:
       x-speakeasy-entity: EntitlementImport
       x-speakeasy-entity-description: >-
         Imports a group from an Okta app as an entitlement, by the group's ID
-        in Okta. Destroy only removes it from state.
+        in Okta. Destroy deletes the entitlement in Lumos and deactivates the
+        group there; Okta keeps the group.
   - target: $["components"]["schemas"]["EntitlementImportInput"]["properties"]["app_id","integration_specific_id"]
     update:
       x-speakeasy-param-force-new: true
@@ -568,7 +569,7 @@ actions:
       x-speakeasy-entity: AppImport
       x-speakeasy-entity-description: >-
         Imports an app an Okta app manages, by the app's ID in Okta. Destroy
-        only removes it from state.
+        deprecates the app in Lumos; Okta keeps the app.
   - target: $["components"]["schemas"]["AppImportInput"]["properties"]["source_app_id","integration_specific_id"]
     update:
       x-speakeasy-param-force-new: true
