@@ -13654,6 +13654,280 @@
           }
         }
       }
+    },
+    "/v1/entitlements:import": {
+      "post": {
+        "tags": [
+          "Entitlements"
+        ],
+        "summary": "Import Entitlement",
+        "description": "Import a group from an Okta app as an entitlement, by the group's ID in Okta. Lumos fetches the group and its members from Okta when it doesn't have them yet, for example for a group created after the app's last sync.\n\nReturns 201 with the new entitlement, hidden from the AppStore. If Lumos already has the group, for example from a sync, returns 200 with its entitlement unchanged, AppStore visibility included. To show it in the AppStore, call `PATCH /v1/entitlements/{entitlement_uuid}/appstore-settings`.\n\nNeeds permission to sync the Okta app. Returns 404 if `app_id` is unknown in your organization, 409 for a group Lumos doesn't have yet while the app is syncing, and 422 with code `entitlement.not_requestable` when Lumos can't make the app's groups requestable.",
+        "operationId": "importEntitlement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntitlementImportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Okta is rate limiting Lumos. Retry after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Lumos already had the group's entitlement.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitlementOutput"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable \u2014 the app isn't an Okta app, Lumos can't make its groups requestable, Okta has no group with this ID, or Okta rejected Lumos's credentials. `code` names the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad gateway \u2014 Okta returned an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/apps:import": {
+      "post": {
+        "tags": [
+          "Apps"
+        ],
+        "summary": "Import App",
+        "description": "Import an app that an Okta app manages, by the app's ID in Okta. Lumos fetches the app from Okta when it doesn't have it yet, for example for an app created after the Okta app's last sync.\n\nAn app Lumos already has comes back unchanged with 200, a new one with 201. Add it to the AppStore with `PATCH /v1/apps/{app_id}/appstore-settings`.\n\nNeeds permission to sync the Okta app. Returns 404 if `source_app_id` is unknown in your organization.",
+        "operationId": "v1ImportApp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppImportInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Okta is rate limiting Lumos. Retry after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Lumos already had the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable \u2014 the source app isn't an Okta app, Okta has no app with this ID, the app is inactive in Okta, or Okta rejected Lumos's credentials. `code` names the reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad gateway \u2014 Okta returned an error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -21196,6 +21470,64 @@
           "workflow_steps"
         ],
         "title": "WorkflowStepTemplateListOutput"
+      },
+      "EntitlementImportInput": {
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "title": "App Id",
+            "description": "The ID of the Okta app in Lumos the group comes from."
+          },
+          "integration_specific_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Integration Specific Id",
+            "description": "The ID of the group in Okta."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "app_id",
+          "integration_specific_id"
+        ],
+        "title": "EntitlementImportInput",
+        "description": "Request body for `POST /v1/entitlements:import`.",
+        "examples": [
+          {
+            "app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890",
+            "integration_specific_id": "00g1a2b3c4D5e6F7g8h9"
+          }
+        ]
+      },
+      "AppImportInput": {
+        "properties": {
+          "source_app_id": {
+            "type": "string",
+            "title": "Source App Id",
+            "description": "The ID of the Okta app in Lumos that manages the app to import."
+          },
+          "integration_specific_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Integration Specific Id",
+            "description": "The ID of the app in Okta."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_app_id",
+          "integration_specific_id"
+        ],
+        "title": "AppImportInput",
+        "description": "Body of `POST /v1/apps:import`.",
+        "examples": [
+          {
+            "integration_specific_id": "0oa1a2b3c4D5e6F7g8h9",
+            "source_app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890"
+          }
+        ]
       }
     },
     "securitySchemes": {
