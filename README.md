@@ -67,6 +67,14 @@ The Terraform overlay (`overlay.yaml`) defines how the Lumos OpenAPI specificati
 - Custom hooks and validators
 - Terraform-specific behavior that cannot be expressed directly in OpenAPI
 
+Only the operations the overlay maps to a resource or data source with
+`x-speakeasy-entity-operation` get SDK code. The overlay's last action marks
+every other operation `x-speakeasy-ignore`, so a new endpoint in the spec stays
+out of the provider until someone maps it. Map an endpoint only if its
+capability is CRUD-shaped, so that Terraform can plan and converge it from
+declarative state. A custom method, such as "launch a review", never gets a
+resource.
+
 #### `make overlay`
 
 To preview changes to the overlay, first place an OpenAPI spec in the repo as `openapi.json`, then run:

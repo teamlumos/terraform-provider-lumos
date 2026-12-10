@@ -9,6 +9,7 @@ info:
 # schema. `make check-overlay` fails if any target below matches nothing in the
 # spec, so a renamed or removed endpoint breaks the build instead of silently
 # dropping a resource.
+# An operation that is not mapped here gets no SDK code (see the last action).
 actions:
   - target: $["info"]["description"]
     update: >-
@@ -1717,3 +1718,11 @@ actions:
   - target: $["components"]["schemas"]["PreApprovalRuleListOutput"]["properties"]["next_page_token"]
     update:
       x-speakeasy-terraform-ignore: true
+
+  # Keep this action last. Only the operations mapped above to a resource or
+  # data source get SDK code. Every other /v1 operation, including each new
+  # one a spec pin brings, stays out of the provider until it is mapped here.
+  # Hand-written hooks call the API over plain HTTP, not through the SDK.
+  - target: $["paths"][*][?@.operationId && !@["x-speakeasy-entity-operation"]]
+    update:
+      x-speakeasy-ignore: true
