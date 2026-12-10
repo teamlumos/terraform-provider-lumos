@@ -4,6 +4,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/teamlumos/terraform-provider-lumos/internal/provider/typeconvert"
@@ -68,6 +70,13 @@ func (r *AppDataSourceModel) RefreshFromSharedAppResponse(ctx context.Context, r
 			} else {
 				r.AppstoreSettings.DefaultEntitlement = &tfTypes.EntitlementRefInput{}
 				r.AppstoreSettings.DefaultEntitlement.ID = types.StringValue(resp.AppstoreSettings.DefaultEntitlement.ID)
+			}
+			r.AppstoreSettings.EligibilityClientMessage = types.StringPointerValue(resp.AppstoreSettings.EligibilityClientMessage)
+			if resp.AppstoreSettings.EligibilityCondition == nil {
+				r.AppstoreSettings.EligibilityCondition = jsontypes.NewNormalizedNull()
+			} else {
+				eligibilityConditionResult, _ := json.Marshal(resp.AppstoreSettings.EligibilityCondition)
+				r.AppstoreSettings.EligibilityCondition = jsontypes.NewNormalizedValue(string(eligibilityConditionResult))
 			}
 			r.AppstoreSettings.InAppStore = types.BoolValue(resp.AppstoreSettings.InAppStore)
 			r.AppstoreSettings.RedirectURL = types.StringPointerValue(resp.AppstoreSettings.RedirectURL)
@@ -142,6 +151,7 @@ func (r *AppDataSourceModel) RefreshFromSharedAppResponse(ctx context.Context, r
 		r.DescriptionOverride = types.StringPointerValue(resp.DescriptionOverride)
 		r.Disconnected = types.BoolPointerValue(resp.Disconnected)
 		r.ID = types.StringValue(resp.ID)
+		r.Ignored = types.BoolPointerValue(resp.Ignored)
 		r.InstanceID = types.StringPointerValue(resp.InstanceID)
 		r.Label = types.StringPointerValue(resp.Label)
 		r.LabelOverride = types.StringPointerValue(resp.LabelOverride)
@@ -168,11 +178,11 @@ func (r *AppDataSourceModel) RefreshFromSharedAppResponse(ctx context.Context, r
 func (r *AppDataSourceModel) ToOperationsV1GetAppRequest(ctx context.Context) (*operations.V1GetAppRequest, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var appUUID string
-	appUUID = r.ID.ValueString()
+	var appID string
+	appID = r.ID.ValueString()
 
 	out := operations.V1GetAppRequest{
-		AppUUID: appUUID,
+		AppID: appID,
 	}
 
 	return &out, diags

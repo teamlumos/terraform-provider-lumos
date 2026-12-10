@@ -5,7 +5,9 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -14,6 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	custom_objectplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/objectplanmodifier"
+	custom_stringplanmodifier "github.com/teamlumos/terraform-provider-lumos/internal/planmodifiers/stringplanmodifier"
 	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk"
 )
@@ -35,6 +39,8 @@ type EntitlementAppstoreSettingsResource struct {
 // EntitlementAppstoreSettingsResourceModel describes the resource data model.
 type EntitlementAppstoreSettingsResourceModel struct {
 	AllowedRequesterGroupUuidsOverride []types.String                                                                                                           `tfsdk:"allowed_requester_group_uuids_override"`
+	EligibilityClientMessageOverride   *tfTypes.EligibilityClientMessageOverrideEligibilityClientMessage                                                        `tfsdk:"eligibility_client_message_override"`
+	EligibilityConditionOverride       *tfTypes.EligibilityCondition                                                                                            `tfsdk:"eligibility_condition_override"`
 	EntitlementID                      types.String                                                                                                             `tfsdk:"entitlement_id"`
 	RequestValidationWebhookUUID       types.String                                                                                                             `tfsdk:"request_validation_webhook_uuid"`
 	TimeBasedAccessOverride            *tfTypes.EntitlementTimeBasedAccessOverridePatchInputTimeBasedAccessOverrideEntitlementTimeBasedAccessOverridePatchInput `tfsdk:"time_based_access_override"`
@@ -47,23 +53,61 @@ func (r *EntitlementAppstoreSettingsResource) Metadata(ctx context.Context, req 
 
 func (r *EntitlementAppstoreSettingsResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "An entitlement's App Store settings: whether it's listed, and its overrides of the app's requester groups, time-based access options and request validation webhook. Keyed by the entitlement's ID.",
+		MarkdownDescription: "An entitlement's App Store settings: whether it's listed, and its overrides of the app's requester groups, time-based access options and request eligibility. Keyed by the entitlement's ID.",
 		Attributes: map[string]schema.Attribute{
 			"allowed_requester_group_uuids_override": schema.SetAttribute{
 				Optional:    true,
 				ElementType: types.StringType,
 				Description: `UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. An empty list lets anyone in the organization request it. Omitted or set to ` + "`" + `null` + "`" + `, the entitlement inherits the app's groups.`,
 			},
+			"eligibility_client_message_override": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"client_message": schema.StringAttribute{
+						Optional:    true,
+						Description: `The message shown to the requester when the condition rejects a request. At most 2,000 characters. Omitted, Lumos shows its default message.`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthBetween(1, 2000),
+						},
+					},
+				},
+				Description: `This entitlement's own message for when its condition rejects a request, overriding the app's ` + "`" + `eligibility_client_message` + "`" + `. Omitted or set to ` + "`" + `null` + "`" + `, the entitlement inherits the app's message. Set to ` + "`" + `{}` + "`" + `, the override is on with Lumos's default message. Requires request eligibility to be enabled for your organization.`,
+			},
+			"eligibility_condition_override": schema.SingleNestedAttribute{
+				Computed: true,
+				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					custom_objectplanmodifier.ConditionFollowsLegacyWebhook(),
+				},
+				Attributes: map[string]schema.Attribute{
+					"condition": schema.StringAttribute{
+						CustomType:  jsontypes.NormalizedType{},
+						Optional:    true,
+						Description: `The condition, written with ` + "`" + `jsonencode` + "`" + ` in the same form as the app's ` + "`" + `eligibility_condition` + "`" + `. Omitted, the override has no condition. Parsed as JSON.`,
+					},
+				},
+				Description: `This entitlement's own eligibility condition, overriding the app's ` + "`" + `eligibility_condition` + "`" + `. Omitted or set to ` + "`" + `null` + "`" + `, the entitlement inherits the app's condition. Set to ` + "`" + `{}` + "`" + `, the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Requires request eligibility to be enabled for your organization.`,
+			},
 			"entitlement_id": schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplaceIfConfigured(),
 				},
-				Description: `The entitlement's ID, which ` + "`" + `GET /v1/entitlements` + "`" + ` and ` + "`" + `GET /v1/apps/{app_uuid}/entitlements` + "`" + ` return as ` + "`" + `id` + "`" + `. Requires replacement if changed.`,
+				Description: `The entitlement's ID, which ` + "`" + `GET /v1/entitlements` + "`" + ` and ` + "`" + `GET /v1/apps/{app_id}/entitlements` + "`" + ` return as ` + "`" + `id` + "`" + `. Requires replacement if changed.`,
 			},
 			"request_validation_webhook_uuid": schema.StringAttribute{
-				Optional:    true,
-				Description: `UUID of the inline webhook called to validate access requests for this entitlement. Omitted or set to ` + "`" + `null` + "`" + `, the entitlement has no webhook of its own.`,
+				Computed: true,
+				Optional: true,
+				PlanModifiers: []planmodifier.String{
+					custom_stringplanmodifier.LegacyWebhookFollowsCondition(),
+				},
+				DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+				Description:        `Deprecated: use ` + "`" + `eligibility_condition_override` + "`" + `. UUID of the inline webhook called to validate access requests for this entitlement. Omitted or set to ` + "`" + `null` + "`" + `, the entitlement has no webhook of its own. While request eligibility is enabled for your organization, setting it sets ` + "`" + `eligibility_condition_override` + "`" + ` to that webhook accepting the request. Can't be set together with ` + "`" + `eligibility_condition_override` + "`" + `.`,
+				Validators: []validator.String{
+					stringvalidator.ConflictsWith(path.Expressions{
+						path.MatchRelative().AtParent().AtName("eligibility_condition_override"),
+					}...),
+				},
 			},
 			"time_based_access_override": schema.SingleNestedAttribute{
 				Optional: true,

@@ -7,18 +7,18 @@ import (
 	"fmt"
 )
 
-// AdminAssigneeType - Whether this admin is a `user` or a `group`.
-type AdminAssigneeType string
+// Type - Whether this admin is a `user` or a `group`.
+type Type string
 
 const (
-	AdminAssigneeTypeUser  AdminAssigneeType = "user"
-	AdminAssigneeTypeGroup AdminAssigneeType = "group"
+	TypeUser  Type = "user"
+	TypeGroup Type = "group"
 )
 
-func (e AdminAssigneeType) ToPointer() *AdminAssigneeType {
+func (e Type) ToPointer() *Type {
 	return &e
 }
-func (e *AdminAssigneeType) UnmarshalJSON(data []byte) error {
+func (e *Type) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
 		return err
@@ -27,10 +27,10 @@ func (e *AdminAssigneeType) UnmarshalJSON(data []byte) error {
 	case "user":
 		fallthrough
 	case "group":
-		*e = AdminAssigneeType(v)
+		*e = Type(v)
 		return nil
 	default:
-		return fmt.Errorf("invalid value for AdminAssigneeType: %v", v)
+		return fmt.Errorf("invalid value for Type: %v", v)
 	}
 }
 
@@ -38,7 +38,7 @@ type AdminAssignee struct {
 	// The UUID of the admin user or group.
 	ID string `json:"id"`
 	// Whether this admin is a `user` or a `group`.
-	Type AdminAssigneeType `json:"type"`
+	Type Type `json:"type"`
 }
 
 func (a *AdminAssignee) GetID() string {
@@ -48,9 +48,9 @@ func (a *AdminAssignee) GetID() string {
 	return a.ID
 }
 
-func (a *AdminAssignee) GetType() AdminAssigneeType {
+func (a *AdminAssignee) GetType() Type {
 	if a == nil {
-		return AdminAssigneeType("")
+		return Type("")
 	}
 	return a.Type
 }

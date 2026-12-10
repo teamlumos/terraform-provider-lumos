@@ -13,6 +13,8 @@ type V1ListUsersRequest struct {
 	Search *string `queryParam:"style=form,explode=true,name=search"`
 	// Only return users whose name or email equals `search` exactly.
 	ExactMatch *bool `default:"false" queryParam:"style=form,explode=true,name=exact_match"`
+	// Only return users who have at least one account on this app. If the app has been merged into another app, this returns the users with an account on the app it was merged into. Returns 404 if `app_id` is unknown in your organization.
+	AppID *string `queryParam:"style=form,explode=true,name=app_id"`
 	// Fields to expand. Supported fields: custom_attributes.
 	Expand []string `queryParam:"style=form,explode=true,name=expand"`
 	// Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it.
@@ -44,6 +46,13 @@ func (v *V1ListUsersRequest) GetExactMatch() *bool {
 		return nil
 	}
 	return v.ExactMatch
+}
+
+func (v *V1ListUsersRequest) GetAppID() *string {
+	if v == nil {
+		return nil
+	}
+	return v.AppID
 }
 
 func (v *V1ListUsersRequest) GetExpand() []string {

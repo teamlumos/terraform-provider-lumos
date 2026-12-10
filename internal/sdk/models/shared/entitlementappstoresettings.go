@@ -18,6 +18,18 @@ func (t *TimeBasedAccessOverrideEntitlementTimeBasedAccessOverridePatchInput) Ge
 	return t.Options
 }
 
+type EligibilityClientMessage struct {
+	// The message shown to the requester when the condition rejects a request. `null` means the default message: "Your request for <app> - <entitlement> failed because you are not authorized."
+	ClientMessage *string `json:"client_message,omitzero"`
+}
+
+func (e *EligibilityClientMessage) GetClientMessage() *string {
+	if e == nil {
+		return nil
+	}
+	return e.ClientMessage
+}
+
 type EntitlementAppStoreSettings struct {
 	// Whether this entitlement is visible in the AppStore catalog.
 	VisibleInAppstore bool `json:"visible_in_appstore"`
@@ -25,8 +37,14 @@ type EntitlementAppStoreSettings struct {
 	AllowedRequesterGroupUuidsOverride []string `json:"allowed_requester_group_uuids_override,omitzero"`
 	// This entitlement's own time-based access options. Null means this entitlement inherits the app's time-based access options.
 	TimeBasedAccessOverride *TimeBasedAccessOverrideEntitlementTimeBasedAccessOverridePatchInput `json:"time_based_access_override,omitzero"`
-	// UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.
+	// Deprecated: use `eligibility_condition_override`. UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own. While request eligibility is enabled for your organization, it's the webhook only when `eligibility_condition_override` is exactly that webhook accepting the request.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
+	// This entitlement's own eligibility condition, overriding the app's `eligibility_condition`. `null` means this entitlement inherits the app's. `{"condition": null}` means the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Present only when request eligibility is enabled for your organization.
+	EligibilityConditionOverride *EligibilityCondition `json:"eligibility_condition_override,omitzero"`
+	// This entitlement's own message for when its condition rejects a request, overriding the app's `eligibility_client_message`. `null` means this entitlement inherits the app's. `{"client_message": null}` means the default message. Present only when request eligibility is enabled for your organization.
+	EligibilityClientMessageOverride *EligibilityClientMessage `json:"eligibility_client_message_override,omitzero"`
 }
 
 func (e EntitlementAppStoreSettings) MarshalJSON() ([]byte, error) {
@@ -34,7 +52,7 @@ func (e EntitlementAppStoreSettings) MarshalJSON() ([]byte, error) {
 }
 
 func (e *EntitlementAppStoreSettings) UnmarshalJSON(data []byte) error {
-	if out, err := utils.RunJQBytes(data, "if . == null then . else .time_based_access_override |= (if . == null then null else { options: (.options | map(.label)) } end) end"); err != nil {
+	if out, err := utils.RunJQBytes(data, "if . == null then . else .time_based_access_override |= (if . == null then null else { options: (.options | map(.label)) } end) | .eligibility_condition_override |= (if . == null or .condition == null then . else .condition |= walk(if type == \"object\" then with_entries(select(.value != null)) else . end) end) end"); err != nil {
 		return err
 	} else {
 		data = out
@@ -71,4 +89,18 @@ func (e *EntitlementAppStoreSettings) GetRequestValidationWebhookUUID() *string 
 		return nil
 	}
 	return e.RequestValidationWebhookUUID
+}
+
+func (e *EntitlementAppStoreSettings) GetEligibilityConditionOverride() *EligibilityCondition {
+	if e == nil {
+		return nil
+	}
+	return e.EligibilityConditionOverride
+}
+
+func (e *EntitlementAppStoreSettings) GetEligibilityClientMessageOverride() *EligibilityClientMessage {
+	if e == nil {
+		return nil
+	}
+	return e.EligibilityClientMessageOverride
 }

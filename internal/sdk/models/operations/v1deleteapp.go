@@ -10,14 +10,14 @@ import (
 
 type V1DeleteAppRequest struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppUUID string `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID string `pathParam:"style=simple,explode=false,name=app_id"`
 }
 
-func (v *V1DeleteAppRequest) GetAppUUID() string {
+func (v *V1DeleteAppRequest) GetAppID() string {
 	if v == nil {
 		return ""
 	}
-	return v.AppUUID
+	return v.AppID
 }
 
 // #region class-body-v1deleteapprequest

@@ -7,7 +7,7 @@ import (
 )
 
 type V1RemoveAppFromAppStoreRequest struct {
-	AppID string `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID string `pathParam:"style=simple,explode=false,name=app_id"`
 }
 
 func (v *V1RemoveAppFromAppStoreRequest) GetAppID() string {

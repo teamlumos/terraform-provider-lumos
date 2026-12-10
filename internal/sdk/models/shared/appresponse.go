@@ -46,18 +46,18 @@ func (e *AppResponseStatus) UnmarshalJSON(data []byte) error {
 	}
 }
 
-// ApprovalWorkflowWorkflowRef - A reference to a bound workflow — shaped `{ "id": "..." }` so the path
+// WorkflowRef - A reference to a bound workflow — shaped `{ "id": "..." }` so the path
 // `<field>.id` is stable whether or not the field is expanded.
-type ApprovalWorkflowWorkflowRef struct {
+type WorkflowRef struct {
 	// UUID of the bound workflow.
 	ID string `json:"id"`
 }
 
-func (a *ApprovalWorkflowWorkflowRef) GetID() string {
-	if a == nil {
+func (w *WorkflowRef) GetID() string {
+	if w == nil {
 		return ""
 	}
-	return a.ID
+	return w.ID
 }
 
 // DefaultProvisioningWorkflowWorkflowRef - A reference to a bound workflow — shaped `{ "id": "..." }` so the path
@@ -121,17 +121,17 @@ func (a *AppstoreSettingsTimeBasedAccess) GetDefault() *string {
 	return a.Default
 }
 
-// EntitlementRefDefaultEntitlementEntitlementRef - Reference to an Entitlement embedded in another resource (e.g. AppStoreSettingsResponse).
-type EntitlementRefDefaultEntitlementEntitlementRef struct {
+// DefaultEntitlementEntitlementRef - Reference to an Entitlement embedded in another resource (e.g. AppStoreSettingsResponse).
+type DefaultEntitlementEntitlementRef struct {
 	// The UUID of the entitlement.
 	ID string `json:"id"`
 }
 
-func (e *EntitlementRefDefaultEntitlementEntitlementRef) GetID() string {
-	if e == nil {
+func (d *DefaultEntitlementEntitlementRef) GetID() string {
+	if d == nil {
 		return ""
 	}
-	return e.ID
+	return d.ID
 }
 
 // AppstoreSettingsCatalogVisibility - Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.
@@ -175,18 +175,24 @@ type AppstoreSettingsAppStoreSettingsResponse struct {
 	AllowedRequesterGroupUuids []string `json:"allowed_requester_group_uuids,omitzero"`
 	// Time-based access configuration for this app.
 	TimeBasedAccess AppstoreSettingsTimeBasedAccess `json:"time_based_access"`
-	// UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.
+	// Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests. While request eligibility is enabled for your organization, it's the webhook only when `eligibility_condition` is exactly that webhook accepting the request, and otherwise null.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
 	// If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters.
 	RedirectURL *string `json:"redirect_url,omitzero"`
 	// The entitlement pre-selected by default when a user opens the request form. Null means no default is set.
-	DefaultEntitlement *EntitlementRefDefaultEntitlementEntitlementRef `json:"default_entitlement,omitzero"`
+	DefaultEntitlement *DefaultEntitlementEntitlementRef `json:"default_entitlement,omitzero"`
 	// Custom form questions shown to requesters before they submit an access request. Null means no custom fields are configured.
 	CustomIntakeFields []CustomIntakeField `json:"custom_intake_fields,omitzero"`
 	// Whether this app is listed in the AppStore catalog.
 	InAppStore bool `json:"in_app_store"`
 	// Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.
 	CatalogVisibility AppstoreSettingsCatalogVisibility `json:"catalog_visibility"`
+	// Who can request this app. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.
+	EligibilityCondition any `json:"eligibility_condition,omitzero"`
+	// The message shown when `eligibility_condition` rejects a request. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.
+	EligibilityClientMessage *string `json:"eligibility_client_message,omitzero"`
 }
 
 func (a AppstoreSettingsAppStoreSettingsResponse) MarshalJSON() ([]byte, error) {
@@ -194,7 +200,7 @@ func (a AppstoreSettingsAppStoreSettingsResponse) MarshalJSON() ([]byte, error) 
 }
 
 func (a *AppstoreSettingsAppStoreSettingsResponse) UnmarshalJSON(data []byte) error {
-	if out, err := utils.RunJQBytes(data, ".allowed_requester_group_uuids |= (. // []) | .custom_intake_fields |= (. // []) | .time_based_access.options |= (if . == null then [] else map(.label) end)"); err != nil {
+	if out, err := utils.RunJQBytes(data, ".allowed_requester_group_uuids |= (. // []) | .custom_intake_fields |= (. // []) | .time_based_access.options |= (if . == null then [] else map(.label) end) | .eligibility_condition |= (.condition | if . == null then . else walk(if type == \"object\" then with_entries(select(.value != null)) else . end) end) | .eligibility_client_message |= .client_message"); err != nil {
 		return err
 	} else {
 		data = out
@@ -254,7 +260,7 @@ func (a *AppstoreSettingsAppStoreSettingsResponse) GetRedirectURL() *string {
 	return a.RedirectURL
 }
 
-func (a *AppstoreSettingsAppStoreSettingsResponse) GetDefaultEntitlement() *EntitlementRefDefaultEntitlementEntitlementRef {
+func (a *AppstoreSettingsAppStoreSettingsResponse) GetDefaultEntitlement() *DefaultEntitlementEntitlementRef {
 	if a == nil {
 		return nil
 	}
@@ -280,6 +286,20 @@ func (a *AppstoreSettingsAppStoreSettingsResponse) GetCatalogVisibility() Appsto
 		return AppstoreSettingsCatalogVisibility("")
 	}
 	return a.CatalogVisibility
+}
+
+func (a *AppstoreSettingsAppStoreSettingsResponse) GetEligibilityCondition() any {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityCondition
+}
+
+func (a *AppstoreSettingsAppStoreSettingsResponse) GetEligibilityClientMessage() *string {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityClientMessage
 }
 
 type SyncStatus string
@@ -330,8 +350,10 @@ type AppResponse struct {
 	Description *string `json:"description,omitzero"`
 	// The lifecycle status of this app. One of `discovered`, `in-review`, `needs-review`, `approved`, `blocklisted`, `deprecated`.
 	Status *AppResponseStatus `json:"status,omitzero"`
-	// Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_uuid}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_uuid}`.
+	// Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_id}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_id}`.
 	Disconnected *bool `json:"disconnected,omitzero"`
+	// Whether an admin has ignored this app, which hides it from app lists in the Lumos UI.
+	Ignored *bool `json:"ignored,omitzero"`
 	// The display name set for this app in your organization, exactly as written. `label` shows it when set. Null when the app uses its default name. A custom app has no default name, so on one this is always the name it shows.
 	LabelOverride *string `json:"label_override,omitzero"`
 	// The description set for this app in your organization, exactly as written. `description` shows it when set. Null when the app uses its default description. A custom app has no default description, so on one this is always the description it shows.
@@ -347,7 +369,7 @@ type AppResponse struct {
 	// Users and groups that administer this app. Only present when expand=admins is requested.
 	Admins []AdminAssignee `json:"admins,omitzero"`
 	// The approval workflow for this app. Returns {id} by default; expand with expand=approval_workflow for the full workflow object. Omitted entirely if the caller lacks read access to approval workflow templates.
-	ApprovalWorkflow *ApprovalWorkflowWorkflowRef `json:"approval_workflow,omitzero"`
+	ApprovalWorkflow *WorkflowRef `json:"approval_workflow,omitzero"`
 	// The default provisioning workflow for this app. Returns {id} by default; expand with expand=default_provisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows.
 	DefaultProvisioningWorkflow *DefaultProvisioningWorkflowWorkflowRef `json:"default_provisioning_workflow,omitzero"`
 	// The default deprovisioning workflow for this app. Returns {id} by default; expand with expand=default_deprovisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows.
@@ -441,6 +463,13 @@ func (a *AppResponse) GetDisconnected() *bool {
 	return a.Disconnected
 }
 
+func (a *AppResponse) GetIgnored() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Ignored
+}
+
 func (a *AppResponse) GetLabelOverride() *string {
 	if a == nil {
 		return nil
@@ -490,7 +519,7 @@ func (a *AppResponse) GetAdmins() []AdminAssignee {
 	return a.Admins
 }
 
-func (a *AppResponse) GetApprovalWorkflow() *ApprovalWorkflowWorkflowRef {
+func (a *AppResponse) GetApprovalWorkflow() *WorkflowRef {
 	if a == nil {
 		return nil
 	}

@@ -57,6 +57,7 @@ type AppResourceModel struct {
 	DescriptionOverride           types.String                                      `tfsdk:"description_override"`
 	Disconnected                  types.Bool                                        `tfsdk:"disconnected"`
 	ID                            types.String                                      `tfsdk:"id"`
+	Ignored                       types.Bool                                        `tfsdk:"ignored"`
 	InstanceID                    types.String                                      `tfsdk:"instance_id"`
 	Label                         types.String                                      `tfsdk:"label"`
 	LabelOverride                 types.String                                      `tfsdk:"label_override"`
@@ -64,7 +65,6 @@ type AppResourceModel struct {
 	LogoURLOverride               types.String                                      `tfsdk:"logo_url_override"`
 	PostApprovalMessage           types.String                                      `tfsdk:"post_approval_message"`
 	Settings                      jsontypes.Normalized                              `tfsdk:"settings"`
-	Status                        types.String                                      `tfsdk:"status"`
 	SyncStatus                    types.String                                      `tfsdk:"sync_status"`
 	Version                       types.String                                      `tfsdk:"version"`
 	WebsiteURL                    types.String                                      `tfsdk:"website_url"`
@@ -212,6 +212,18 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 						},
 						Description: `The entitlement pre-selected by default when a user opens the request form. Null means no default is set.`,
 					},
+					"eligibility_client_message": schema.StringAttribute{
+						Computed:    true,
+						Description: `The message shown when ` + "`" + `eligibility_condition` + "`" + ` rejects a request. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.`,
+					},
+					"eligibility_condition": schema.StringAttribute{
+						CustomType: jsontypes.NormalizedType{},
+						Computed:   true,
+						PlanModifiers: []planmodifier.String{
+							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+						},
+						Description: `Who can request this app. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization. Parsed as JSON.`,
+					},
 					"in_app_store": schema.BoolAttribute{
 						Computed: true,
 						PlanModifiers: []planmodifier.Bool{
@@ -228,8 +240,12 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 						Description: `Custom instructions shown to a requester when they open the access-request form. Null means no custom instructions are set.`,
 					},
 					"request_validation_webhook_uuid": schema.StringAttribute{
-						Computed:    true,
-						Description: `UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.`,
+						Computed: true,
+						PlanModifiers: []planmodifier.String{
+							speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+						},
+						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+						Description:        `Deprecated: use ` + "`" + `eligibility_condition` + "`" + `. UUID of the inline webhook called to validate access requests. While request eligibility is enabled for your organization, it's the webhook only when ` + "`" + `eligibility_condition` + "`" + ` is exactly that webhook accepting the request, and otherwise null.`,
 					},
 					"time_based_access": schema.SingleNestedAttribute{
 						Computed: true,
@@ -389,7 +405,7 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				PlanModifiers: []planmodifier.Bool{
 					custom_boolplanmodifier.UnknownOnReconnect(),
 				},
-				Description: `Whether this app has been disconnected (its stored credentials removed via ` + "`" + `POST /v1/apps/{app_uuid}:disconnect` + "`" + `). A disconnected app is excluded from ` + "`" + `GET /v1/apps?disconnected=false` + "`" + `; reconnect it by sending credentials to ` + "`" + `PATCH /v1/apps/{app_uuid}` + "`" + `.`,
+				Description: `Whether this app has been disconnected (its stored credentials removed via ` + "`" + `POST /v1/apps/{app_id}:disconnect` + "`" + `). A disconnected app is excluded from ` + "`" + `GET /v1/apps?disconnected=false` + "`" + `; reconnect it by sending credentials to ` + "`" + `PATCH /v1/apps/{app_id}` + "`" + `.`,
 			},
 			"id": schema.StringAttribute{
 				Computed: true,
@@ -397,6 +413,13 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
 				},
 				Description: `The unique identifier of the app.`,
+			},
+			"ignored": schema.BoolAttribute{
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
+				},
+				Description: `Whether an admin has ignored this app, which hides it from app lists in the Lumos UI.`,
 			},
 			"instance_id": schema.StringAttribute{
 				Computed: true,
@@ -446,13 +469,6 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				Optional:    true,
 				Sensitive:   true,
 				Description: `Non-secret configuration for the integration, as a JSON object — e.g. host, region, or tenant / instance URL. The accepted keys vary by integration and some integrations need none. Only applies to integrations. Parsed as JSON.`,
-			},
-			"status": schema.StringAttribute{
-				Computed: true,
-				PlanModifiers: []planmodifier.String{
-					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
-				},
-				Description: `The lifecycle status of this app. One of ` + "`" + `discovered` + "`" + `, ` + "`" + `in-review` + "`" + `, ` + "`" + `needs-review` + "`" + `, ` + "`" + `approved` + "`" + `, ` + "`" + `blocklisted` + "`" + `, ` + "`" + `deprecated` + "`" + `.`,
 			},
 			"sync_status": schema.StringAttribute{
 				Computed: true,

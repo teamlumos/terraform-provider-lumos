@@ -4,6 +4,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
@@ -75,6 +77,13 @@ func (r *AppAppstoreSettingsResourceModel) RefreshFromSharedAppStoreSettingsResp
 		} else {
 			r.DefaultEntitlement = &tfTypes.EntitlementRefInput{}
 			r.DefaultEntitlement.ID = types.StringValue(resp.DefaultEntitlement.ID)
+		}
+		r.EligibilityClientMessage = types.StringPointerValue(resp.EligibilityClientMessage)
+		if resp.EligibilityCondition == nil {
+			r.EligibilityCondition = jsontypes.NewNormalizedNull()
+		} else {
+			eligibilityConditionResult, _ := json.Marshal(resp.EligibilityCondition)
+			r.EligibilityCondition = jsontypes.NewNormalizedValue(string(eligibilityConditionResult))
 		}
 		r.InAppStore = types.BoolValue(resp.InAppStore)
 		r.RedirectURL = types.StringPointerValue(resp.RedirectURL)
@@ -251,6 +260,16 @@ func (r *AppAppstoreSettingsResourceModel) ToSharedAppStoreSettingsPatchInput(ct
 	} else {
 		requestValidationWebhookUUID = nil
 	}
+	var eligibilityCondition interface{}
+	if !r.EligibilityCondition.IsUnknown() && !r.EligibilityCondition.IsNull() {
+		_ = json.Unmarshal([]byte(r.EligibilityCondition.ValueString()), &eligibilityCondition)
+	}
+	eligibilityClientMessage := new(string)
+	if !r.EligibilityClientMessage.IsUnknown() && !r.EligibilityClientMessage.IsNull() {
+		*eligibilityClientMessage = r.EligibilityClientMessage.ValueString()
+	} else {
+		eligibilityClientMessage = nil
+	}
 	redirectURL := new(string)
 	if !r.RedirectURL.IsUnknown() && !r.RedirectURL.IsNull() {
 		*redirectURL = r.RedirectURL.ValueString()
@@ -312,6 +331,8 @@ func (r *AppAppstoreSettingsResourceModel) ToSharedAppStoreSettingsPatchInput(ct
 		AllowedRequesterGroupUuids:       allowedRequesterGroupUuids,
 		TimeBasedAccess:                  timeBasedAccess,
 		RequestValidationWebhookUUID:     requestValidationWebhookUUID,
+		EligibilityCondition:             eligibilityCondition,
+		EligibilityClientMessage:         eligibilityClientMessage,
 		RedirectURL:                      redirectURL,
 		DefaultEntitlement:               defaultEntitlement,
 		CustomIntakeFields:               customIntakeFields,

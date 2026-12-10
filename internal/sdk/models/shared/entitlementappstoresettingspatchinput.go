@@ -6,12 +6,25 @@ import (
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/internal/utils"
 )
 
+type EligibilityConditionInput struct {
+	// The condition, written with `jsonencode` in the same form as the app's `eligibility_condition`. Omitted, the override has no condition.
+	Condition any `json:"condition,omitzero"`
+}
+
+func (e *EligibilityConditionInput) GetCondition() any {
+	if e == nil {
+		return nil
+	}
+	return e.Condition
+}
+
 // EntitlementAppStoreSettingsPatchInput - Request body for `PATCH /v1/entitlements/{entitlement_uuid}/appstore-settings`.
 //
 // Merge-patch semantics: a field omitted from the request body is left
 // unchanged. For the override fields (`allowed_requester_group_uuids_override`,
-// `time_based_access_override`), an explicit `null` turns the override off so
-// the entitlement inherits the app's setting.
+// `time_based_access_override`, `eligibility_condition_override`,
+// `eligibility_client_message_override`), an explicit `null` turns the override
+// off so the entitlement inherits the app's setting.
 // `visible_in_appstore` has no such "unset" state -- it's always a concrete
 // bool on the entitlement, so `null` there is equivalent to omitting the field.
 type EntitlementAppStoreSettingsPatchInput struct {
@@ -21,8 +34,14 @@ type EntitlementAppStoreSettingsPatchInput struct {
 	AllowedRequesterGroupUuidsOverride []string `json:"allowed_requester_group_uuids_override,omitzero"`
 	// This entitlement's own time-based access options, overriding the app's. Omitted or set to `null`, the entitlement inherits the app's options.
 	TimeBasedAccessOverride *EntitlementTimeBasedAccessOverridePatchInput `json:"time_based_access_override,omitzero"`
-	// UUID of the inline webhook called to validate access requests for this entitlement. Omitted or set to `null`, the entitlement has no webhook of its own.
+	// Deprecated: use `eligibility_condition_override`. UUID of the inline webhook called to validate access requests for this entitlement. Omitted or set to `null`, the entitlement has no webhook of its own. While request eligibility is enabled for your organization, setting it sets `eligibility_condition_override` to that webhook accepting the request. Can't be set together with `eligibility_condition_override`.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
+	// This entitlement's own eligibility condition, overriding the app's `eligibility_condition`. Omitted or set to `null`, the entitlement inherits the app's condition. Set to `{}`, the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Requires request eligibility to be enabled for your organization.
+	EligibilityConditionOverride *EligibilityConditionInput `json:"eligibility_condition_override,omitzero"`
+	// This entitlement's own message for when its condition rejects a request, overriding the app's `eligibility_client_message`. Omitted or set to `null`, the entitlement inherits the app's message. Set to `{}`, the override is on with Lumos's default message. Requires request eligibility to be enabled for your organization.
+	EligibilityClientMessageOverride *EligibilityClientMessageInput `json:"eligibility_client_message_override,omitzero"`
 }
 
 func (e EntitlementAppStoreSettingsPatchInput) MarshalJSON() ([]byte, error) {
@@ -62,4 +81,18 @@ func (e *EntitlementAppStoreSettingsPatchInput) GetRequestValidationWebhookUUID(
 		return nil
 	}
 	return e.RequestValidationWebhookUUID
+}
+
+func (e *EntitlementAppStoreSettingsPatchInput) GetEligibilityConditionOverride() *EligibilityConditionInput {
+	if e == nil {
+		return nil
+	}
+	return e.EligibilityConditionOverride
+}
+
+func (e *EntitlementAppStoreSettingsPatchInput) GetEligibilityClientMessageOverride() *EligibilityClientMessageInput {
+	if e == nil {
+		return nil
+	}
+	return e.EligibilityClientMessageOverride
 }

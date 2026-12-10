@@ -10,7 +10,7 @@ import (
 
 type V1SetAppAdminsRequest struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppID          string                `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID          string                `pathParam:"style=simple,explode=false,name=app_id"`
 	AppAdminsInput shared.AppAdminsInput `request:"mediaType=application/json"`
 }
 

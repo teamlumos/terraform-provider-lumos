@@ -9,7 +9,7 @@ import (
 )
 
 type CreatePreApprovalRuleRequest struct {
-	AppID                string                      `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID                string                      `pathParam:"style=simple,explode=false,name=app_id"`
 	PreApprovalRuleInput shared.PreApprovalRuleInput `request:"mediaType=application/json"`
 }
 

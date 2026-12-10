@@ -9,7 +9,7 @@ import (
 )
 
 type GetPreApprovalRuleRequest struct {
-	AppID             string `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID             string `pathParam:"style=simple,explode=false,name=app_id"`
 	PreApprovalRuleID string `pathParam:"style=simple,explode=false,name=pre_approval_rule_id"`
 }
 

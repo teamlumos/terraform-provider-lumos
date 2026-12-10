@@ -97,6 +97,12 @@ func (r *UsersDataSourceModel) ToOperationsV1ListUsersRequest(ctx context.Contex
 	} else {
 		exactMatch = nil
 	}
+	appID := new(string)
+	if !r.AppID.IsUnknown() && !r.AppID.IsNull() {
+		*appID = r.AppID.ValueString()
+	} else {
+		appID = nil
+	}
 	var expand []string
 	if r.Expand != nil {
 		expand = make([]string, 0, len(r.Expand))
@@ -107,6 +113,7 @@ func (r *UsersDataSourceModel) ToOperationsV1ListUsersRequest(ctx context.Contex
 	out := operations.V1ListUsersRequest{
 		Search:     search,
 		ExactMatch: exactMatch,
+		AppID:      appID,
 		Expand:     expand,
 	}
 

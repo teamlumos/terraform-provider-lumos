@@ -3,6 +3,7 @@
 package types
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -13,6 +14,8 @@ type AppstoreSettingsAppStoreSettingsResponse struct {
 	CatalogVisibility                types.String                     `tfsdk:"catalog_visibility"`
 	CustomIntakeFields               []CustomIntakeField              `tfsdk:"custom_intake_fields"`
 	DefaultEntitlement               *EntitlementRefInput             `tfsdk:"default_entitlement"`
+	EligibilityClientMessage         types.String                     `tfsdk:"eligibility_client_message"`
+	EligibilityCondition             jsontypes.Normalized             `tfsdk:"eligibility_condition"`
 	InAppStore                       types.Bool                       `tfsdk:"in_app_store"`
 	RedirectURL                      types.String                     `tfsdk:"redirect_url"`
 	RequestInstructions              types.String                     `tfsdk:"request_instructions"`

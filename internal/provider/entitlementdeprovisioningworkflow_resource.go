@@ -48,7 +48,7 @@ func (r *EntitlementDeprovisioningWorkflowResource) Schema(ctx context.Context, 
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplaceIfConfigured(),
 				},
-				Description: `The entitlement's ID, which ` + "`" + `GET /v1/entitlements` + "`" + ` and ` + "`" + `GET /v1/apps/{app_uuid}/entitlements` + "`" + ` return as ` + "`" + `id` + "`" + `. Requires replacement if changed.`,
+				Description: `The entitlement's ID, which ` + "`" + `GET /v1/entitlements` + "`" + ` and ` + "`" + `GET /v1/apps/{app_id}/entitlements` + "`" + ` return as ` + "`" + `id` + "`" + `. Requires replacement if changed.`,
 			},
 			"workflow_id": schema.StringAttribute{
 				Required:    true,

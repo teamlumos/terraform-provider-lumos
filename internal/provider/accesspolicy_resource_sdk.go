@@ -100,6 +100,68 @@ func (r *AccessPolicyResourceModel) ToOperationsV1UpdateAccessPolicyRequest(ctx 
 	return &out, diags
 }
 
+func (r *AccessPolicyResourceModel) ToSharedAccessPolicyCreateInput(ctx context.Context) (*shared.AccessPolicyCreateInput, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var name string
+	name = r.Name.ValueString()
+
+	var businessJustification string
+	businessJustification = r.BusinessJustification.ValueString()
+
+	status := shared.AccessPolicyCreateInputStatus(r.Status.ValueString())
+	var isEnabled bool
+	isEnabled = r.IsEnabled.ValueBool()
+
+	var accessCondition interface{}
+	if !r.AccessCondition.IsUnknown() && !r.AccessCondition.IsNull() {
+		_ = json.Unmarshal([]byte(r.AccessCondition.ValueString()), &accessCondition)
+	}
+	isEveryoneCondition := new(bool)
+	if !r.IsEveryoneCondition.IsUnknown() && !r.IsEveryoneCondition.IsNull() {
+		*isEveryoneCondition = r.IsEveryoneCondition.ValueBool()
+	} else {
+		isEveryoneCondition = nil
+	}
+	apps := make([]shared.AccessPolicyAppInput, 0, len(r.Apps))
+	for appsIndex := range r.Apps {
+		var id string
+		id = r.Apps[appsIndex].ID.ValueString()
+
+		isPreapproved := new(bool)
+		if !r.Apps[appsIndex].IsPreapproved.IsUnknown() && !r.Apps[appsIndex].IsPreapproved.IsNull() {
+			*isPreapproved = r.Apps[appsIndex].IsPreapproved.ValueBool()
+		} else {
+			isPreapproved = nil
+		}
+		entitlements := make([]shared.EntitlementRefInput, 0, len(r.Apps[appsIndex].Entitlements))
+		for entitlementsIndex := range r.Apps[appsIndex].Entitlements {
+			var id1 string
+			id1 = r.Apps[appsIndex].Entitlements[entitlementsIndex].ID.ValueString()
+
+			entitlements = append(entitlements, shared.EntitlementRefInput{
+				ID: id1,
+			})
+		}
+		apps = append(apps, shared.AccessPolicyAppInput{
+			ID:            id,
+			IsPreapproved: isPreapproved,
+			Entitlements:  entitlements,
+		})
+	}
+	out := shared.AccessPolicyCreateInput{
+		Name:                  name,
+		BusinessJustification: businessJustification,
+		Status:                status,
+		IsEnabled:             isEnabled,
+		AccessCondition:       accessCondition,
+		IsEveryoneCondition:   isEveryoneCondition,
+		Apps:                  apps,
+	}
+
+	return &out, diags
+}
+
 func (r *AccessPolicyResourceModel) ToSharedAccessPolicyInput(ctx context.Context) (*shared.AccessPolicyInput, diag.Diagnostics) {
 	var diags diag.Diagnostics
 

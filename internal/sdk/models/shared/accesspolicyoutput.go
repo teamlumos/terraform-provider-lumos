@@ -67,16 +67,16 @@ type AccessPolicyOutput struct {
 	Name string `json:"name"`
 	// Explanation for why this policy exists.
 	BusinessJustification string `json:"business_justification"`
+	// The apps and entitlements granted by this access policy.
+	Apps []AccessPolicyAppOutput `json:"apps"`
+	// The Lumos Condition object determining which identities qualify for this policy. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos).
+	AccessCondition any `json:"access_condition,omitzero"`
 	// The unique ID of the access policy.
 	ID string `json:"id"`
 	// The status of the access policy.
 	Status AccessPolicyOutputStatus `json:"status"`
 	// Whether the access policy is enabled.
 	IsEnabled bool `json:"is_enabled"`
-	// The apps and entitlements granted by this access policy.
-	Apps []AccessPolicyAppOutput `json:"apps"`
-	// The Lumos Condition object determining which identities qualify for this policy. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos).
-	AccessCondition any `json:"access_condition,omitzero"`
 	// The users and groups that own this access policy. Returned only with `expand=owners`, `owners.users`, or `owners.groups`.
 	Owners *OwnersOutput `json:"owners,omitzero"`
 	// True when the policy applies to everyone in your organization. `access_condition` is then null.
@@ -113,6 +113,20 @@ func (a *AccessPolicyOutput) GetBusinessJustification() string {
 	return a.BusinessJustification
 }
 
+func (a *AccessPolicyOutput) GetApps() []AccessPolicyAppOutput {
+	if a == nil {
+		return []AccessPolicyAppOutput{}
+	}
+	return a.Apps
+}
+
+func (a *AccessPolicyOutput) GetAccessCondition() any {
+	if a == nil {
+		return nil
+	}
+	return a.AccessCondition
+}
+
 func (a *AccessPolicyOutput) GetID() string {
 	if a == nil {
 		return ""
@@ -132,20 +146,6 @@ func (a *AccessPolicyOutput) GetIsEnabled() bool {
 		return false
 	}
 	return a.IsEnabled
-}
-
-func (a *AccessPolicyOutput) GetApps() []AccessPolicyAppOutput {
-	if a == nil {
-		return []AccessPolicyAppOutput{}
-	}
-	return a.Apps
-}
-
-func (a *AccessPolicyOutput) GetAccessCondition() any {
-	if a == nil {
-		return nil
-	}
-	return a.AccessCondition
 }
 
 func (a *AccessPolicyOutput) GetOwners() *OwnersOutput {
