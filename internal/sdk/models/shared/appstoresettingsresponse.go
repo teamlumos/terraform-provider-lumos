@@ -8,50 +8,50 @@ import (
 	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/internal/utils"
 )
 
-// AppStoreSettingsResponseTimeBasedAccess - Time-based access configuration for this app.
-type AppStoreSettingsResponseTimeBasedAccess struct {
+// TimeBasedAccess - Time-based access configuration for this app.
+type TimeBasedAccess struct {
 	// Labels of the time-based access options offered for this app. An empty list means the app uses the domain-level defaults.
 	Options []string `json:"options,omitzero"`
 	// Label of the option pre-selected when a user opens the request form. Null means no option is pre-selected.
 	Default *string `json:"default,omitzero"`
 }
 
-func (a AppStoreSettingsResponseTimeBasedAccess) MarshalJSON() ([]byte, error) {
-	return utils.MarshalJSON(a, "", false)
+func (t TimeBasedAccess) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(t, "", false)
 }
 
-func (a *AppStoreSettingsResponseTimeBasedAccess) UnmarshalJSON(data []byte) error {
-	if err := utils.UnmarshalJSON(data, &a, "", false, nil); err != nil {
+func (t *TimeBasedAccess) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &t, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (a *AppStoreSettingsResponseTimeBasedAccess) GetOptions() []string {
-	if a == nil {
+func (t *TimeBasedAccess) GetOptions() []string {
+	if t == nil {
 		return nil
 	}
-	return a.Options
+	return t.Options
 }
 
-func (a *AppStoreSettingsResponseTimeBasedAccess) GetDefault() *string {
-	if a == nil {
+func (t *TimeBasedAccess) GetDefault() *string {
+	if t == nil {
 		return nil
 	}
-	return a.Default
+	return t.Default
 }
 
-// DefaultEntitlementEntitlementRef - Reference to an Entitlement embedded in another resource (e.g. AppStoreSettingsResponse).
-type DefaultEntitlementEntitlementRef struct {
+// EntitlementRef - Reference to an Entitlement embedded in another resource (e.g. AppStoreSettingsResponse).
+type EntitlementRef struct {
 	// The UUID of the entitlement.
 	ID string `json:"id"`
 }
 
-func (d *DefaultEntitlementEntitlementRef) GetID() string {
-	if d == nil {
+func (e *EntitlementRef) GetID() string {
+	if e == nil {
 		return ""
 	}
-	return d.ID
+	return e.ID
 }
 
 // CatalogVisibility - Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.
@@ -94,19 +94,25 @@ type AppStoreSettingsResponse struct {
 	// UUIDs of the groups whose members may request this app. Null means everyone in your organization can request the app.
 	AllowedRequesterGroupUuids []string `json:"allowed_requester_group_uuids,omitzero"`
 	// Time-based access configuration for this app.
-	TimeBasedAccess AppStoreSettingsResponseTimeBasedAccess `json:"time_based_access"`
-	// UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.
+	TimeBasedAccess TimeBasedAccess `json:"time_based_access"`
+	// Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests. While request eligibility is enabled for your organization, it's the webhook only when `eligibility_condition` is exactly that webhook accepting the request, and otherwise null.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
 	// If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters.
 	RedirectURL *string `json:"redirect_url,omitzero"`
 	// The entitlement pre-selected by default when a user opens the request form. Null means no default is set.
-	DefaultEntitlement *DefaultEntitlementEntitlementRef `json:"default_entitlement,omitzero"`
+	DefaultEntitlement *EntitlementRef `json:"default_entitlement,omitzero"`
 	// Custom form questions shown to requesters before they submit an access request. Null means no custom fields are configured.
 	CustomIntakeFields []CustomIntakeField `json:"custom_intake_fields,omitzero"`
 	// Whether this app is listed in the AppStore catalog.
 	InAppStore bool `json:"in_app_store"`
 	// Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.
 	CatalogVisibility CatalogVisibility `json:"catalog_visibility"`
+	// Who can request this app. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.
+	EligibilityCondition any `json:"eligibility_condition,omitzero"`
+	// The message shown when `eligibility_condition` rejects a request. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.
+	EligibilityClientMessage *string `json:"eligibility_client_message,omitzero"`
 }
 
 func (a AppStoreSettingsResponse) MarshalJSON() ([]byte, error) {
@@ -114,7 +120,7 @@ func (a AppStoreSettingsResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (a *AppStoreSettingsResponse) UnmarshalJSON(data []byte) error {
-	if out, err := utils.RunJQBytes(data, ".allowed_requester_group_uuids |= (. // []) | .custom_intake_fields |= (. // []) | .time_based_access.options |= (if . == null then [] else map(.label) end)"); err != nil {
+	if out, err := utils.RunJQBytes(data, ".allowed_requester_group_uuids |= (. // []) | .custom_intake_fields |= (. // []) | .time_based_access.options |= (if . == null then [] else map(.label) end) | .eligibility_condition |= (.condition | if . == null then . else walk(if type == \"object\" then with_entries(select(.value != null)) else . end) end) | .eligibility_client_message |= .client_message"); err != nil {
 		return err
 	} else {
 		data = out
@@ -153,9 +159,9 @@ func (a *AppStoreSettingsResponse) GetAllowedRequesterGroupUuids() []string {
 	return a.AllowedRequesterGroupUuids
 }
 
-func (a *AppStoreSettingsResponse) GetTimeBasedAccess() AppStoreSettingsResponseTimeBasedAccess {
+func (a *AppStoreSettingsResponse) GetTimeBasedAccess() TimeBasedAccess {
 	if a == nil {
-		return AppStoreSettingsResponseTimeBasedAccess{}
+		return TimeBasedAccess{}
 	}
 	return a.TimeBasedAccess
 }
@@ -174,7 +180,7 @@ func (a *AppStoreSettingsResponse) GetRedirectURL() *string {
 	return a.RedirectURL
 }
 
-func (a *AppStoreSettingsResponse) GetDefaultEntitlement() *DefaultEntitlementEntitlementRef {
+func (a *AppStoreSettingsResponse) GetDefaultEntitlement() *EntitlementRef {
 	if a == nil {
 		return nil
 	}
@@ -200,4 +206,18 @@ func (a *AppStoreSettingsResponse) GetCatalogVisibility() CatalogVisibility {
 		return CatalogVisibility("")
 	}
 	return a.CatalogVisibility
+}
+
+func (a *AppStoreSettingsResponse) GetEligibilityCondition() any {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityCondition
+}
+
+func (a *AppStoreSettingsResponse) GetEligibilityClientMessage() *string {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityClientMessage
 }

@@ -5,6 +5,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -41,6 +42,7 @@ type AppDataSourceModel struct {
 	DescriptionOverride           types.String                                      `tfsdk:"description_override"`
 	Disconnected                  types.Bool                                        `tfsdk:"disconnected"`
 	ID                            types.String                                      `tfsdk:"id"`
+	Ignored                       types.Bool                                        `tfsdk:"ignored"`
 	InstanceID                    types.String                                      `tfsdk:"instance_id"`
 	Label                         types.String                                      `tfsdk:"label"`
 	LabelOverride                 types.String                                      `tfsdk:"label_override"`
@@ -140,6 +142,15 @@ func (r *AppDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 						},
 						Description: `The entitlement pre-selected by default when a user opens the request form. Null means no default is set.`,
 					},
+					"eligibility_client_message": schema.StringAttribute{
+						Computed:    true,
+						Description: `The message shown when ` + "`" + `eligibility_condition` + "`" + ` rejects a request. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.`,
+					},
+					"eligibility_condition": schema.StringAttribute{
+						CustomType:  jsontypes.NormalizedType{},
+						Computed:    true,
+						Description: `Who can request this app. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization. Parsed as JSON.`,
+					},
 					"in_app_store": schema.BoolAttribute{
 						Computed:    true,
 						Description: `Whether this app is listed in the AppStore catalog.`,
@@ -153,8 +164,9 @@ func (r *AppDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 						Description: `Custom instructions shown to a requester when they open the access-request form. Null means no custom instructions are set.`,
 					},
 					"request_validation_webhook_uuid": schema.StringAttribute{
-						Computed:    true,
-						Description: `UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.`,
+						Computed:           true,
+						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+						Description:        `Deprecated: use ` + "`" + `eligibility_condition` + "`" + `. UUID of the inline webhook called to validate access requests. While request eligibility is enabled for your organization, it's the webhook only when ` + "`" + `eligibility_condition` + "`" + ` is exactly that webhook accepting the request, and otherwise null.`,
 					},
 					"time_based_access": schema.SingleNestedAttribute{
 						Computed: true,
@@ -266,11 +278,15 @@ func (r *AppDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 			},
 			"disconnected": schema.BoolAttribute{
 				Computed:    true,
-				Description: `Whether this app has been disconnected (its stored credentials removed via ` + "`" + `POST /v1/apps/{app_uuid}:disconnect` + "`" + `). A disconnected app is excluded from ` + "`" + `GET /v1/apps?disconnected=false` + "`" + `; reconnect it by sending credentials to ` + "`" + `PATCH /v1/apps/{app_uuid}` + "`" + `.`,
+				Description: `Whether this app has been disconnected (its stored credentials removed via ` + "`" + `POST /v1/apps/{app_id}:disconnect` + "`" + `). A disconnected app is excluded from ` + "`" + `GET /v1/apps?disconnected=false` + "`" + `; reconnect it by sending credentials to ` + "`" + `PATCH /v1/apps/{app_id}` + "`" + `.`,
 			},
 			"id": schema.StringAttribute{
 				Required:    true,
 				Description: `The unique identifier of the app.`,
+			},
+			"ignored": schema.BoolAttribute{
+				Computed:    true,
+				Description: `Whether an admin has ignored this app, which hides it from app lists in the Lumos UI.`,
 			},
 			"instance_id": schema.StringAttribute{
 				Computed:    true,

@@ -37,6 +37,7 @@ output "requestable_labels" {
 
 ### Optional
 
+- `entitlement_type_label` (String) Only return entitlements whose `entitlement_type_label` equals this value, for example `Role`.
 - `search` (String) Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`.
 - `visible_in_appstore` (Boolean) Filter by AppStore catalog visibility. When present, only entitlements configured in the AppStore catalog are considered: `true` returns those visible in the catalog, `false` those hidden from it. While the app isn't in the AppStore, all of its entitlements count as hidden. Entitlements that aren't configured in the AppStore catalog at all are excluded either way. Omit this filter to return every entitlement on the app regardless of AppStore configuration. Requires permission to read AppStore item settings.
 
@@ -61,6 +62,7 @@ Read-Only:
 - `label` (String) Human-readable label for the entitlement (e.g. a role or license name).
 - `provisioning_workflow` (Attributes) The entitlement's provisioning workflow. Returns {id} by default; expand with expand=provisioning_workflow for the full workflow. (see [below for nested schema](#nestedatt--entitlements--provisioning_workflow))
 - `source` (String) How this entitlement was discovered. `manual` is created in Lumos; other values come from an upstream integration.
+- `unique_identifier` (String) The entitlement's identifier within its app: the upstream system's ID for a synced entitlement, or one Lumos assigns for an entitlement created in Lumos. To give an uploaded account this entitlement, send this value as the entitlement's `unique_identifier` in `POST /v1/accounts:upload`.
 
 <a id="nestedatt--entitlements--approval_workflow_override"></a>
 ### Nested Schema for `entitlements.approval_workflow_override`
@@ -76,9 +78,41 @@ Read-Only:
 Read-Only:
 
 - `allowed_requester_group_uuids_override` (Set of String) UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. Null means the entitlement inherits the app's groups.
-- `request_validation_webhook_uuid` (String) UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.
+- `eligibility_client_message_override` (Attributes) This entitlement's own message for when its condition rejects a request, overriding the app's `eligibility_client_message`. `null` means this entitlement inherits the app's. `{"client_message": null}` means the default message. Present only when request eligibility is enabled for your organization. (see [below for nested schema](#nestedatt--entitlements--appstore_settings--eligibility_client_message_override))
+- `eligibility_condition_override` (Attributes) This entitlement's own eligibility condition, overriding the app's `eligibility_condition`. `null` means this entitlement inherits the app's. `{"condition": null}` means the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Present only when request eligibility is enabled for your organization. (see [below for nested schema](#nestedatt--entitlements--appstore_settings--eligibility_condition_override))
+- `request_validation_webhook_uuid` (String, Deprecated) Deprecated: use `eligibility_condition_override`. UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own. While request eligibility is enabled for your organization, it's the webhook only when `eligibility_condition_override` is exactly that webhook accepting the request.
 - `time_based_access_override` (Attributes) This entitlement's own time-based access options. Null means this entitlement inherits the app's time-based access options. (see [below for nested schema](#nestedatt--entitlements--appstore_settings--time_based_access_override))
 - `visible_in_appstore` (Boolean) Whether this entitlement is visible in the AppStore catalog.
+
+<a id="nestedatt--entitlements--appstore_settings--eligibility_client_message_override"></a>
+### Nested Schema for `entitlements.appstore_settings.eligibility_client_message_override`
+
+Read-Only:
+
+- `client_message` (String) The message shown to the requester when the condition rejects a request. `null` means the default message: "Your request for <app> - <entitlement> failed because you are not authorized."
+
+
+<a id="nestedatt--entitlements--appstore_settings--eligibility_condition_override"></a>
+### Nested Schema for `entitlements.appstore_settings.eligibility_condition_override`
+
+Read-Only:
+
+- `condition` (String) Who can request this. A request that doesn't match is rejected before it is created, with the client message. `null` means no condition: everyone can request it.
+
+A condition is either a single check or several checks combined. A single check looks like `{"attribute": {"label": "<name>", "value": "<path>"}, "<operator>": <value>}` and uses exactly one operator. To require every check to match, wrap them in `{"and": [...]}`. To require at least one to match, wrap them in `{"or": [...]}`. To match the opposite of a check, wrap it in `{"not": {...}}`.
+
+`identity.*` is the person who would get the access, whether they request it themselves or someone requests it for them. `requester.*` is the person who submits the request, who is the same person on a request for themselves.
+
+Only the attributes below are accepted, and each one accepts only the operators listed for it. Any other attribute or operator returns 400.
+
+- `identity.groups[*].external_id` and `requester.groups[*].external_id` accept `contains_any`, alone or inside `{"not": ...}`. The value is a non-empty list of `{"label": "<group name>", "value": "<group ID>"}`, where the group ID is the ID the group has in the app it comes from. The check matches a person who belongs to any of the listed groups.
+- `requester.uuid` accepts only `exists`. `true` matches a request that has a requester; `false` matches one that has no requester, such as a request a workflow creates.
+- `product_area` is where the request comes from. It accepts `contains_any`, alone or inside `not`, with a non-empty list of `ACCESS_REVIEWS`, `APPSTORE`, `MOVER`, `ATTRIBUTE_SYNC`, `OFFBOARDING`, `ONBOARDING`, `PLATFORM`, `SAVINGS`, `ACCESS_POLICIES`, `IDENTITY_INTELLIGENCE`.
+- `webhook.responses["<webhook ID>"]` checks the response of one of your organization's request-validation webhooks (`GET /v1/inline-webhooks`), which is called when the request is evaluated. It accepts only `equals` with the value `"ACCEPT"`, and can't be inside a `not`. The check matches when the webhook accepts the request; a webhook that fails or doesn't answer in time doesn't match.
+
+On a request that has no requester, every `requester.*` check is false, including a negated one, except `requester.uuid` `exists: false`.
+Parsed as JSON.
+
 
 <a id="nestedatt--entitlements--appstore_settings--time_based_access_override"></a>
 ### Nested Schema for `entitlements.appstore_settings.time_based_access_override`

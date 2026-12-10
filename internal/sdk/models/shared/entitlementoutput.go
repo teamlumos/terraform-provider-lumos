@@ -77,18 +77,18 @@ func (e *Source) UnmarshalJSON(data []byte) error {
 	}
 }
 
-// WorkflowRef - A reference to a bound workflow — shaped `{ "id": "..." }` so the path
+// ApprovalWorkflowOverrideWorkflowRef - A reference to a bound workflow — shaped `{ "id": "..." }` so the path
 // `<field>.id` is stable whether or not the field is expanded.
-type WorkflowRef struct {
+type ApprovalWorkflowOverrideWorkflowRef struct {
 	// UUID of the bound workflow.
 	ID string `json:"id"`
 }
 
-func (w *WorkflowRef) GetID() string {
-	if w == nil {
+func (a *ApprovalWorkflowOverrideWorkflowRef) GetID() string {
+	if a == nil {
 		return ""
 	}
-	return w.ID
+	return a.ID
 }
 
 // ProvisioningWorkflowWorkflowRef - A reference to a bound workflow — shaped `{ "id": "..." }` so the path
@@ -131,6 +131,18 @@ func (e *EntitlementTimeBasedAccessOverridePatchInputTimeBasedAccessOverrideEnti
 	return e.Options
 }
 
+type EligibilityClientMessageOverrideEligibilityClientMessage struct {
+	// The message shown to the requester when the condition rejects a request. `null` means the default message: "Your request for <app> - <entitlement> failed because you are not authorized."
+	ClientMessage *string `json:"client_message,omitzero"`
+}
+
+func (e *EligibilityClientMessageOverrideEligibilityClientMessage) GetClientMessage() *string {
+	if e == nil {
+		return nil
+	}
+	return e.ClientMessage
+}
+
 type AppstoreSettingsEntitlementAppStoreSettings struct {
 	// Whether this entitlement is visible in the AppStore catalog.
 	VisibleInAppstore bool `json:"visible_in_appstore"`
@@ -138,8 +150,14 @@ type AppstoreSettingsEntitlementAppStoreSettings struct {
 	AllowedRequesterGroupUuidsOverride []string `json:"allowed_requester_group_uuids_override,omitzero"`
 	// This entitlement's own time-based access options. Null means this entitlement inherits the app's time-based access options.
 	TimeBasedAccessOverride *EntitlementTimeBasedAccessOverridePatchInputTimeBasedAccessOverrideEntitlementTimeBasedAccessOverridePatchInput `json:"time_based_access_override,omitzero"`
-	// UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own.
+	// Deprecated: use `eligibility_condition_override`. UUID of the inline webhook called to validate access requests for this entitlement. Null means the entitlement has no webhook of its own. While request eligibility is enabled for your organization, it's the webhook only when `eligibility_condition_override` is exactly that webhook accepting the request.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequestValidationWebhookUUID *string `json:"request_validation_webhook_uuid,omitzero"`
+	// This entitlement's own eligibility condition, overriding the app's `eligibility_condition`. `null` means this entitlement inherits the app's. `{"condition": null}` means the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Present only when request eligibility is enabled for your organization.
+	EligibilityConditionOverride *EligibilityCondition `json:"eligibility_condition_override,omitzero"`
+	// This entitlement's own message for when its condition rejects a request, overriding the app's `eligibility_client_message`. `null` means this entitlement inherits the app's. `{"client_message": null}` means the default message. Present only when request eligibility is enabled for your organization.
+	EligibilityClientMessageOverride *EligibilityClientMessageOverrideEligibilityClientMessage `json:"eligibility_client_message_override,omitzero"`
 }
 
 func (a AppstoreSettingsEntitlementAppStoreSettings) MarshalJSON() ([]byte, error) {
@@ -147,7 +165,7 @@ func (a AppstoreSettingsEntitlementAppStoreSettings) MarshalJSON() ([]byte, erro
 }
 
 func (a *AppstoreSettingsEntitlementAppStoreSettings) UnmarshalJSON(data []byte) error {
-	if out, err := utils.RunJQBytes(data, "if . == null then . else .time_based_access_override |= (if . == null then null else { options: (.options | map(.label)) } end) end"); err != nil {
+	if out, err := utils.RunJQBytes(data, "if . == null then . else .time_based_access_override |= (if . == null then null else { options: (.options | map(.label)) } end) | .eligibility_condition_override |= (if . == null or .condition == null then . else .condition |= walk(if type == \"object\" then with_entries(select(.value != null)) else . end) end) end"); err != nil {
 		return err
 	} else {
 		data = out
@@ -186,6 +204,20 @@ func (a *AppstoreSettingsEntitlementAppStoreSettings) GetRequestValidationWebhoo
 	return a.RequestValidationWebhookUUID
 }
 
+func (a *AppstoreSettingsEntitlementAppStoreSettings) GetEligibilityConditionOverride() *EligibilityCondition {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityConditionOverride
+}
+
+func (a *AppstoreSettingsEntitlementAppStoreSettings) GetEligibilityClientMessageOverride() *EligibilityClientMessageOverrideEligibilityClientMessage {
+	if a == nil {
+		return nil
+	}
+	return a.EligibilityClientMessageOverride
+}
+
 // EntitlementOutput - Public-API representation of an Entitlement.
 type EntitlementOutput struct {
 	// The ID of this entitlement.
@@ -196,6 +228,8 @@ type EntitlementOutput struct {
 	Label string `json:"label"`
 	// Human-readable label for the entitlement's type (e.g. 'Role', 'License', 'Group').
 	EntitlementTypeLabel string `json:"entitlement_type_label"`
+	// The entitlement's identifier within its app: the upstream system's ID for a synced entitlement, or one Lumos assigns for an entitlement created in Lumos. To give an uploaded account this entitlement, send this value as the entitlement's `unique_identifier` in `POST /v1/accounts:upload`.
+	UniqueIdentifier string `json:"unique_identifier"`
 	// How this entitlement was discovered. `manual` is created in Lumos; other values come from an upstream integration.
 	Source Source `json:"source"`
 	// The description shown to requesters: `description_override` if set, otherwise the integration's own description. Read-only; set `description_override` instead.
@@ -203,7 +237,7 @@ type EntitlementOutput struct {
 	// The description set in Lumos, kept across syncs. Null when none is set, and the entitlement shows its integration's description.
 	DescriptionOverride *string `json:"description_override,omitzero"`
 	// The entitlement's approval workflow override. Returns {id} by default; expand with expand=approval_workflow_override for the full workflow.
-	ApprovalWorkflowOverride *WorkflowRef `json:"approval_workflow_override,omitzero"`
+	ApprovalWorkflowOverride *ApprovalWorkflowOverrideWorkflowRef `json:"approval_workflow_override,omitzero"`
 	// The entitlement's provisioning workflow. Returns {id} by default; expand with expand=provisioning_workflow for the full workflow.
 	ProvisioningWorkflow *ProvisioningWorkflowWorkflowRef `json:"provisioning_workflow,omitzero"`
 	// The entitlement's deprovisioning workflow. Returns {id} by default; expand with expand=deprovisioning_workflow for the full workflow.
@@ -253,6 +287,13 @@ func (e *EntitlementOutput) GetEntitlementTypeLabel() string {
 	return e.EntitlementTypeLabel
 }
 
+func (e *EntitlementOutput) GetUniqueIdentifier() string {
+	if e == nil {
+		return ""
+	}
+	return e.UniqueIdentifier
+}
+
 func (e *EntitlementOutput) GetSource() Source {
 	if e == nil {
 		return Source("")
@@ -274,7 +315,7 @@ func (e *EntitlementOutput) GetDescriptionOverride() *string {
 	return e.DescriptionOverride
 }
 
-func (e *EntitlementOutput) GetApprovalWorkflowOverride() *WorkflowRef {
+func (e *EntitlementOutput) GetApprovalWorkflowOverride() *ApprovalWorkflowOverrideWorkflowRef {
 	if e == nil {
 		return nil
 	}

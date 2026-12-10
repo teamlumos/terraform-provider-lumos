@@ -2,12 +2,12 @@
 page_title: "lumos_entitlement_appstore_settings Resource - terraform-provider-lumos"
 subcategory: ""
 description: |-
-  An entitlement's App Store settings: whether it's listed, and its overrides of the app's requester groups, time-based access options and request validation webhook. Keyed by the entitlement's ID.
+  An entitlement's App Store settings: whether it's listed, and its overrides of the app's requester groups, time-based access options and request eligibility. Keyed by the entitlement's ID.
 ---
 
 # lumos_entitlement_appstore_settings (Resource)
 
-An entitlement's App Store settings: whether it's listed, and its overrides of the app's requester groups, time-based access options and request validation webhook. Keyed by the entitlement's ID.
+An entitlement's App Store settings: whether it's listed, and its overrides of the app's requester groups, time-based access options and request eligibility. Keyed by the entitlement's ID.
 
 ## Example Usage
 
@@ -35,14 +35,32 @@ resource "lumos_entitlement_appstore_settings" "deploy_admin" {
 
 ### Required
 
-- `entitlement_id` (String) The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_uuid}/entitlements` return as `id`. Requires replacement if changed.
+- `entitlement_id` (String) The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`. Requires replacement if changed.
 - `visible_in_appstore` (Boolean) Whether this entitlement is visible in the AppStore catalog.
 
 ### Optional
 
 - `allowed_requester_group_uuids_override` (Set of String) UUIDs of the groups whose members may request this entitlement, overriding the app's allowed requester groups. An empty list lets anyone in the organization request it. Omitted or set to `null`, the entitlement inherits the app's groups.
-- `request_validation_webhook_uuid` (String) UUID of the inline webhook called to validate access requests for this entitlement. Omitted or set to `null`, the entitlement has no webhook of its own.
+- `eligibility_client_message_override` (Attributes) This entitlement's own message for when its condition rejects a request, overriding the app's `eligibility_client_message`. Omitted or set to `null`, the entitlement inherits the app's message. Set to `{}`, the override is on with Lumos's default message. Requires request eligibility to be enabled for your organization. (see [below for nested schema](#nestedatt--eligibility_client_message_override))
+- `eligibility_condition_override` (Attributes) This entitlement's own eligibility condition, overriding the app's `eligibility_condition`. Omitted or set to `null`, the entitlement inherits the app's condition. Set to `{}`, the override is on with no condition: anyone can request this entitlement, even if the app has a condition. Requires request eligibility to be enabled for your organization. (see [below for nested schema](#nestedatt--eligibility_condition_override))
+- `request_validation_webhook_uuid` (String, Deprecated) Deprecated: use `eligibility_condition_override`. UUID of the inline webhook called to validate access requests for this entitlement. Omitted or set to `null`, the entitlement has no webhook of its own. While request eligibility is enabled for your organization, setting it sets `eligibility_condition_override` to that webhook accepting the request. Can't be set together with `eligibility_condition_override`.
 - `time_based_access_override` (Attributes) This entitlement's own time-based access options, overriding the app's. Omitted or set to `null`, the entitlement inherits the app's options. (see [below for nested schema](#nestedatt--time_based_access_override))
+
+<a id="nestedatt--eligibility_client_message_override"></a>
+### Nested Schema for `eligibility_client_message_override`
+
+Optional:
+
+- `client_message` (String) The message shown to the requester when the condition rejects a request. At most 2,000 characters. Omitted, Lumos shows its default message.
+
+
+<a id="nestedatt--eligibility_condition_override"></a>
+### Nested Schema for `eligibility_condition_override`
+
+Optional:
+
+- `condition` (String) The condition, written with `jsonencode` in the same form as the app's `eligibility_condition`. Omitted, the override has no condition. Parsed as JSON.
+
 
 <a id="nestedatt--time_based_access_override"></a>
 ### Nested Schema for `time_based_access_override`
@@ -56,11 +74,58 @@ Required:
 * **One per entitlement.** Changing `entitlement_id` replaces the resource: the old entitlement is hidden from the App Store, keeping its overrides, and the new entitlement's settings are written.
 * **The app must be in the App Store.** Otherwise, or if the entitlement has no request settings, the API returns 404.
 * **Unlisting the app** (`in_app_store = false`) makes refresh and plan fail with an error that the entitlement's app isn't in the App Store. The settings still exist in Lumos, so the provider keeps them in state rather than treating the 404 as a deletion. List the app again, or stop managing the settings with a `removed` block (see below). Removing the resource from the config doesn't work while the app is unlisted, because destroy refreshes it first. A 404 for any other reason, such as a deleted entitlement, removes the settings from state as usual.
-* **The settings follow the config.** Omitting `allowed_requester_group_uuids_override` or `time_based_access_override`, or setting it to `null`, means the entitlement inherits the app's setting. Omitting `request_validation_webhook_uuid`, or setting it to `null`, means the entitlement has no webhook of its own. This includes overrides set in the Lumos UI or present when the settings are imported; the plan shows each one that will be cleared as `-> null`. To leave an override to the Lumos UI, list it in `ignore_changes`, as described for `lumos_app_appstore_settings`: `lifecycle { ignore_changes = [allowed_requester_group_uuids_override] }`. Import the settings rather than creating the resource, since a create clears an override the config leaves out.
+* **The settings follow the config.** Omitting `allowed_requester_group_uuids_override` or `time_based_access_override`, or setting it to `null`, means the entitlement inherits the app's setting. Omitting `eligibility_condition_override` or `eligibility_client_message_override` inherits the app's condition or message, as described in [Request eligibility](#request-eligibility). Omitting `request_validation_webhook_uuid`, or setting it to `null`, means the entitlement has no webhook of its own. This includes overrides set in the Lumos UI or present when the settings are imported; the plan shows each one that will be cleared as `-> null`. To leave an override to the Lumos UI, list it in `ignore_changes`, as described for `lumos_app_appstore_settings`: `lifecycle { ignore_changes = [allowed_requester_group_uuids_override] }`. Import the settings rather than creating the resource, since a create clears an override the config leaves out.
 * **`visible_in_appstore` is required.** It always has a value, so the config must set it.
 * **An empty `allowed_requester_group_uuids_override`** (`[]`) lets anyone in the organization request the entitlement, even if the app limits requests to some groups.
 * **Importing:** a config that leaves out overrides Lumos already has clears them on the first apply. To keep them, write the config from what's in Lumos: run `terraform plan -generate-config-out=generated.tf` with an `import` block, then review the generated config.
 * **Time-based access options** are set and shown by their labels.
+
+## Request eligibility
+
+An entitlement uses its app's `eligibility_condition` and `eligibility_client_message` from `lumos_app_appstore_settings`, unless it overrides them. Each override has three states:
+
+| Config | Effect |
+| --- | --- |
+| Left out, or `null` | The entitlement inherits the app's condition or message. |
+| `{}` | The override is on with no value: no condition, so anyone can request the entitlement even if the app has a condition; or Lumos's default message. |
+| `{ condition = jsonencode(...) }` or `{ client_message = "..." }` | The entitlement uses its own condition or message. |
+
+```terraform
+# Only the SRE group can request the deploy admin role, with its own
+# message for everyone else.
+resource "lumos_entitlement_appstore_settings" "deploy_admin" {
+  entitlement_id      = lumos_entitlement.deploy_admin.id
+  visible_in_appstore = true
+
+  eligibility_condition_override = {
+    condition = jsonencode({
+      attribute    = { label = "Groups", value = "identity.groups[*].external_id" }
+      contains_any = [{ label = "SRE", value = "<sre group id>" }]
+    })
+  }
+  eligibility_client_message_override = {
+    client_message = "Only SRE can request deploy admin."
+  }
+}
+
+# Anyone can request the read-only role, even though the app has a
+# condition: the override is on, with no condition.
+resource "lumos_entitlement_appstore_settings" "deploy_viewer" {
+  entitlement_id                 = lumos_entitlement.deploy_viewer.id
+  visible_in_appstore            = true
+  eligibility_condition_override = {}
+}
+
+# Leaving both overrides out inherits the app's condition and message.
+resource "lumos_entitlement_appstore_settings" "deploy_operator" {
+  entitlement_id      = lumos_entitlement.deploy_operator.id
+  visible_in_appstore = true
+}
+```
+
+* **Request eligibility must be enabled for your organization.** Otherwise an apply that sets either override fails with `eligibility.not_enabled`.
+* **The condition is written with `jsonencode`,** in the same form as the app's. Whitespace and key order don't matter.
+* **`request_validation_webhook_uuid` is deprecated.** While request eligibility is enabled, setting it sets `eligibility_condition_override` to that webhook accepting the request. Set one or the other, not both. To move to a condition, replace the webhook with `eligibility_condition_override = { condition = jsonencode(...) }` as shown for `lumos_app_appstore_settings`.
 
 ## Destroy behavior
 

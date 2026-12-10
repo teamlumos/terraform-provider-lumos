@@ -9,7 +9,7 @@ import (
 )
 
 type UpdateEntitlementRequest struct {
-	// The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_uuid}/entitlements` return as `id`.
+	// The entitlement's ID, which `GET /v1/entitlements` and `GET /v1/apps/{app_id}/entitlements` return as `id`.
 	EntitlementUUID        string                        `pathParam:"style=simple,explode=false,name=entitlement_uuid"`
 	EntitlementUpdateInput shared.EntitlementUpdateInput `request:"mediaType=application/json"`
 }

@@ -5,6 +5,7 @@ package shared
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/internal/utils"
 )
 
 // InlineWebhookType - What this inline webhook is wired into.
@@ -43,6 +44,9 @@ func (e *InlineWebhookType) UnmarshalJSON(data []byte) error {
 	}
 }
 
+type ReturnedFields struct {
+}
+
 type InlineWebhook struct {
 	// The ID of this inline webhook.
 	ID string `json:"id"`
@@ -52,6 +56,19 @@ type InlineWebhook struct {
 	Name string `json:"name"`
 	// The description of this inline webhook.
 	Description *string `json:"description,omitzero"`
+	// The fields of a provisioning webhook's response `data` object that later workflow steps can reference, as a JSON Schema object whose `properties` name each field and its type (`string`, `number` or `boolean`). A workflow references a field as `steps.<step label>.<field>`. Null when the webhook declares none.
+	ReturnedFields *ReturnedFields `json:"returned_fields,omitzero"`
+}
+
+func (i InlineWebhook) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(i, "", false)
+}
+
+func (i *InlineWebhook) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &i, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (i *InlineWebhook) GetID() string {
@@ -80,4 +97,11 @@ func (i *InlineWebhook) GetDescription() *string {
 		return nil
 	}
 	return i.Description
+}
+
+func (i *InlineWebhook) GetReturnedFields() *ReturnedFields {
+	if i == nil {
+		return nil
+	}
+	return i.ReturnedFields
 }

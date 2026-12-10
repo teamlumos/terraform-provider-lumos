@@ -1,12 +1,12 @@
 lockVersion: 2.0.0
 id: c7830d5c-39eb-428e-bde1-daaba29fa325
 management:
-  docChecksum: 16f62f7fbd57ecd62d7c7cd4f40121bc
+  docChecksum: eec1b25f8564f0d14feaaa2dc6dbe659
   docVersion: 0.1.0
   speakeasyVersion: 1.800.1
   generationVersion: 2.943.0
-  releaseVersion: 1.0.0
-  configChecksum: 59da0ca3562be60aef9db5679c250c6e
+  releaseVersion: 1.0.1
+  configChecksum: 87d42196babce860ec6880afe7f9d87b
 persistentEdits:
   generation_id: 9e9c7775-27d2-4db1-8dfe-bf8627f74482
   pristine_commit_hash: e8e8a9d0e34c0c0e114532211563fa3e4a455925
@@ -16,9 +16,10 @@ features:
     additionalDependencies: 0.1.0
     constsAndDefaults: 0.3.2
     core: 3.48.3
-    formatBinary: 0.2.0
+    deprecations: 2.82.0
     globalSecurity: 2.82.3
     globalServerURLs: 2.83.2
+    ignores: 2.82.0
     nameOverrides: 2.81.7
     nullables: 0.0.0
     pagination: 2.83.7
@@ -245,6 +246,8 @@ trackedFiles:
   internal/provider/types/custom_attribute.go: {}
   internal/provider/types/custom_attribute_definition.go: {}
   internal/provider/types/custom_intake_field.go: {}
+  internal/provider/types/eligibility_client_message_override_eligibility_client_message.go: {}
+  internal/provider/types/eligibility_condition.go: {}
   internal/provider/types/entitlement_output.go: {}
   internal/provider/types/entitlement_ref_input.go: {}
   ? internal/provider/types/entitlement_time_based_access_override_patch_input_time_based_access_override_entitlement_time_based_access_override_patch_input.go
@@ -253,9 +256,9 @@ trackedFiles:
   internal/provider/types/inline_webhook.go: {}
   internal/provider/types/input_parameter_schema.go: {}
   internal/provider/types/integration_catalog_output.go: {}
-  internal/provider/types/json_schema.go: {}
   internal/provider/types/output_parameter_schema.go: {}
   internal/provider/types/pre_approval_rule.go: {}
+  internal/provider/types/returned_fields.go: {}
   internal/provider/types/user.go: {}
   internal/provider/types/user_role.go: {}
   internal/provider/types/user_with_custom_attributes.go: {}
@@ -276,10 +279,7 @@ trackedFiles:
   internal/provider/workflowsteps_data_source.go: {}
   internal/provider/workflowsteps_data_source_sdk.go: {}
   internal/sdk/accesspolicies.go: {}
-  internal/sdk/accessrequests.go: {}
-  internal/sdk/accessreviews.go: {}
   internal/sdk/accounts.go: {}
-  internal/sdk/activitylogs.go: {}
   internal/sdk/appcategories.go: {}
   internal/sdk/apps.go: {}
   internal/sdk/customattributedefinitions.go: {}
@@ -288,7 +288,6 @@ trackedFiles:
     pristine_git_object: 35d8a1e2ad48a64702c6a654ac8880dabec053b0
   internal/sdk/entitlements.go: {}
   internal/sdk/groups.go: {}
-  internal/sdk/identityevents.go: {}
   internal/sdk/inlinewebhooks.go: {}
   internal/sdk/integrations.go: {}
   internal/sdk/internal/config/sdkconfiguration.go:
@@ -337,35 +336,23 @@ trackedFiles:
   internal/sdk/internal/utils/utils.go:
     id: feefcdf75dbd
     pristine_git_object: cc77d973211d08b0c9930fb4ffd35715d0e5a832
-  internal/sdk/knowledge.go: {}
-  internal/sdk/lifecyclemanagement.go: {}
   internal/sdk/lumos.go:
     id: 146a43b83b47
     pristine_git_object: a6c57f8d8b739cc51cfc889dd43446d98e3d2764
-  internal/sdk/meta.go:
-    id: 88371e7fe431
-    pristine_git_object: a46ee61ff843fa3dc09e429e856acc29bdb99bb0
   internal/sdk/models/errors/responsevalidationerror.go: {}
   internal/sdk/models/errors/sdkerror.go:
     id: 19b5a8d3586b
     pristine_git_object: a9f759712336ba0bd5def231a22816ff2b5afc3f
-  internal/sdk/models/operations/adduserrole.go: {}
-  internal/sdk/models/operations/completetask.go: {}
   internal/sdk/models/operations/createentitlement.go: {}
-  internal/sdk/models/operations/createknowledgecontext.go: {}
   internal/sdk/models/operations/createpreapprovalrule.go: {}
-  internal/sdk/models/operations/createtaskcomment.go: {}
   internal/sdk/models/operations/createworkflow.go: {}
   internal/sdk/models/operations/deleteentitlement.go: {}
   internal/sdk/models/operations/deleteentitlementapprovalworkflowoverride.go: {}
-  internal/sdk/models/operations/deleteknowledgecontext.go: {}
   internal/sdk/models/operations/deletepreapprovalrule.go: {}
   internal/sdk/models/operations/deleteworkflow.go: {}
-  internal/sdk/models/operations/dismisstask.go: {}
   internal/sdk/models/operations/getappapprovalworkflow.go: {}
   internal/sdk/models/operations/getappdeprovisioningworkflow.go: {}
   internal/sdk/models/operations/getappprovisioningworkflow.go: {}
-  internal/sdk/models/operations/getcustomattributedefinition.go: {}
   internal/sdk/models/operations/getentitlement.go: {}
   internal/sdk/models/operations/getentitlementapprovalworkflowoverride.go: {}
   internal/sdk/models/operations/getentitlementappstoresettings.go: {}
@@ -375,94 +362,58 @@ trackedFiles:
     id: 9dd8a5ce6f45
     pristine_git_object: 1dc907415f7694426574d4dd1cc592d3cea8c934
   internal/sdk/models/operations/getintegrationconnectionschemav1.go: {}
-  internal/sdk/models/operations/getintegrationv1.go: {}
-  internal/sdk/models/operations/getknowledgecontext.go: {}
-  internal/sdk/models/operations/getoperation.go: {}
   internal/sdk/models/operations/getpreapprovalrule.go: {}
-  internal/sdk/models/operations/getsubject.go: {}
-  internal/sdk/models/operations/gettask.go: {}
   internal/sdk/models/operations/getworkflow.go: {}
-  internal/sdk/models/operations/listaccountentitlements.go: {}
   internal/sdk/models/operations/listaccounts.go: {}
   internal/sdk/models/operations/listappcategories.go: {}
   internal/sdk/models/operations/listappentitlements.go: {}
-  internal/sdk/models/operations/listcustomattributedefinitionconfigs.go: {}
   internal/sdk/models/operations/listcustomattributedefinitions.go: {}
-  internal/sdk/models/operations/listentitlementaccounts.go: {}
   internal/sdk/models/operations/listentitlements.go: {}
-  internal/sdk/models/operations/listgroupmembers.go: {}
   internal/sdk/models/operations/listgroups.go: {}
   internal/sdk/models/operations/listinlinewebhooks.go: {}
   internal/sdk/models/operations/listintegrationsv1.go: {}
-  internal/sdk/models/operations/listknowledgecontext.go: {}
   internal/sdk/models/operations/listpreapprovalrules.go: {}
-  internal/sdk/models/operations/listsubjectfilters.go: {}
-  internal/sdk/models/operations/listtaskactions.go: {}
-  internal/sdk/models/operations/listtasks.go: {}
   internal/sdk/models/operations/listuserroles.go: {}
-  internal/sdk/models/operations/listworkflows.go: {}
   internal/sdk/models/operations/listworkflowsteps.go: {}
   internal/sdk/models/operations/options.go:
     id: 6d0d29414e00
     pristine_git_object: 4eee00c3da3d8711a8b4e8e8a62086a204f78b9b
-  internal/sdk/models/operations/performtaskaction.go: {}
-  internal/sdk/models/operations/reassigntask.go: {}
-  internal/sdk/models/operations/removeuserrole.go: {}
   internal/sdk/models/operations/setappapprovalworkflow.go: {}
   internal/sdk/models/operations/setappdeprovisioningworkflow.go: {}
   internal/sdk/models/operations/setappprovisioningworkflow.go: {}
   internal/sdk/models/operations/setentitlementapprovalworkflowoverride.go: {}
   internal/sdk/models/operations/setentitlementdeprovisioningworkflow.go: {}
   internal/sdk/models/operations/setentitlementprovisioningworkflow.go: {}
-  internal/sdk/models/operations/syncappreview.go: {}
-  internal/sdk/models/operations/triggerappsyncv1.go: {}
   internal/sdk/models/operations/updateentitlement.go: {}
   internal/sdk/models/operations/updateentitlementappstoresettings.go: {}
-  internal/sdk/models/operations/updateknowledgecontext.go: {}
   internal/sdk/models/operations/updatepreapprovalrule.go: {}
   internal/sdk/models/operations/updateworkflow.go: {}
-  internal/sdk/models/operations/v1cancelaccessrequest.go: {}
-  internal/sdk/models/operations/v1canceluseroffboarding.go: {}
   internal/sdk/models/operations/v1createaccesspolicy.go: {}
-  internal/sdk/models/operations/v1createaccessrequest.go: {}
   internal/sdk/models/operations/v1createapp.go: {}
-  internal/sdk/models/operations/v1createuseroffboarding.go: {}
   internal/sdk/models/operations/v1deleteaccesspolicy.go: {}
   internal/sdk/models/operations/v1deleteapp.go: {}
-  internal/sdk/models/operations/v1disconnectapp.go: {}
   internal/sdk/models/operations/v1getaccesspolicy.go: {}
-  internal/sdk/models/operations/v1getaccessrequest.go: {}
   internal/sdk/models/operations/v1getapp.go: {}
   internal/sdk/models/operations/v1getappadmins.go: {}
-  internal/sdk/models/operations/v1getappentitlementappstorecatalog.go: {}
-  internal/sdk/models/operations/v1getappstorecatalog.go: {}
   internal/sdk/models/operations/v1getappstoresettings.go: {}
-  internal/sdk/models/operations/v1getart.go: {}
   internal/sdk/models/operations/v1getcurrentuser.go: {}
-  internal/sdk/models/operations/v1getinfo.go: {}
   internal/sdk/models/operations/v1getuser.go: {}
-  internal/sdk/models/operations/v1getuseroffboarding.go: {}
   internal/sdk/models/operations/v1listaccesspolicies.go: {}
-  internal/sdk/models/operations/v1listaccessrequests.go: {}
-  internal/sdk/models/operations/v1listactivitylogs.go: {}
   internal/sdk/models/operations/v1listapps.go: {}
-  internal/sdk/models/operations/v1listidentityevents.go: {}
-  internal/sdk/models/operations/v1listuseraccounts.go: {}
   internal/sdk/models/operations/v1listusers.go: {}
-  internal/sdk/models/operations/v1patchaccesspolicy.go: {}
   internal/sdk/models/operations/v1patchappstoresettings.go: {}
   internal/sdk/models/operations/v1removeappfromappstore.go: {}
   internal/sdk/models/operations/v1removeentitlementfromappstore.go: {}
   internal/sdk/models/operations/v1setappadmins.go: {}
   internal/sdk/models/operations/v1updateaccesspolicy.go: {}
   internal/sdk/models/operations/v1updateapp.go: {}
-  internal/sdk/models/operations/v1uploadaccounts.go: {}
   internal/sdk/models/shared/accesspolicyappinput.go:
     id: a1085695fef6
     pristine_git_object: a1024fd0d1fbbcec8f103e404c5d8e5d70c696c9
   internal/sdk/models/shared/accesspolicyappoutput.go:
     id: cada176284ca
     pristine_git_object: 0d3aaf41e8fef8fbacb6e05760a4f96865db903d
+  internal/sdk/models/shared/accesspolicycreateinput.go: {}
   internal/sdk/models/shared/accesspolicyentitlementoutput.go: {}
   internal/sdk/models/shared/accesspolicyinput.go:
     id: 66a4dd52cdc6
@@ -471,32 +422,11 @@ trackedFiles:
   internal/sdk/models/shared/accesspolicyoutput.go:
     id: f79d0a514b92
     pristine_git_object: d84cf166180b7153f337011f0009729e02cfc56d
-  internal/sdk/models/shared/accesspolicypatchinput.go: {}
-  internal/sdk/models/shared/accessrequest.go:
-    id: e26a4ed10d6c
-    pristine_git_object: a2556fb7aeb2d895020d2379e7c086041207fe57
-  internal/sdk/models/shared/accessrequestcancelinput.go: {}
-  internal/sdk/models/shared/accessrequestcreateinput.go: {}
-  internal/sdk/models/shared/accessrequestcreateoutput.go: {}
-  internal/sdk/models/shared/accessrequestcustomfield.go: {}
-  internal/sdk/models/shared/accessrequestentitlement.go: {}
-  internal/sdk/models/shared/accessrequestlistoutput.go: {}
   internal/sdk/models/shared/account.go:
     id: 9a214a8640b4
     pristine_git_object: 84ecef11edfdefceaa7f43b6d435887cc9c5024f
-  internal/sdk/models/shared/accountbase.go: {}
-  internal/sdk/models/shared/accountlistoutput.go: {}
-  internal/sdk/models/shared/accountsuploadv1input.go: {}
-  internal/sdk/models/shared/accountv1input.go: {}
-  internal/sdk/models/shared/activitylog.go:
-    id: 148a52da2ba4
-    pristine_git_object: b32b8d7f632dcb65f30b419347c247b00a2b09ca
-  internal/sdk/models/shared/activityloglistoutput.go: {}
-  internal/sdk/models/shared/activitylogrollupproductarea.go: {}
-  internal/sdk/models/shared/addcommentinput.go: {}
   internal/sdk/models/shared/adminassignee.go: {}
   internal/sdk/models/shared/adminassigneeinput.go: {}
-  internal/sdk/models/shared/airecommendation.go: {}
   internal/sdk/models/shared/apierror.go: {}
   internal/sdk/models/shared/apierrorenvelope.go: {}
   internal/sdk/models/shared/apierrorfield.go: {}
@@ -509,39 +439,24 @@ trackedFiles:
   internal/sdk/models/shared/appcreateinput.go: {}
   internal/sdk/models/shared/appdeprovisioningworkflowbinding.go: {}
   internal/sdk/models/shared/appentitlementlistoutput.go: {}
-  internal/sdk/models/shared/applicationtagoutput.go: {}
   internal/sdk/models/shared/applistoutput.go: {}
   internal/sdk/models/shared/appprovisioningworkflowbinding.go: {}
   internal/sdk/models/shared/appresponse.go: {}
-  internal/sdk/models/shared/appstorecatalogappresponse.go: {}
-  internal/sdk/models/shared/appstorecataloglistoutput.go: {}
-  internal/sdk/models/shared/appstorecatalogsettingsresponse.go: {}
   internal/sdk/models/shared/appstoresettingspatchinput.go: {}
   internal/sdk/models/shared/appstoresettingsresponse.go: {}
   internal/sdk/models/shared/appupdateinput.go: {}
-  internal/sdk/models/shared/attributev1input.go: {}
-  internal/sdk/models/shared/baseapp.go: {}
-  internal/sdk/models/shared/bodycreateknowledgecontext.go: {}
-  internal/sdk/models/shared/bodyupdateknowledgecontext.go: {}
   internal/sdk/models/shared/customattribute.go:
     id: 9dad24736676
     pristine_git_object: 2ed1d6ed3cf49c4faa1308f827a6680992b8e036
-  internal/sdk/models/shared/customattributeconfig.go: {}
-  internal/sdk/models/shared/customattributeconfiglistoutput.go: {}
   internal/sdk/models/shared/customattributedefinition.go: {}
   internal/sdk/models/shared/customattributedefinitionlistoutput.go: {}
-  internal/sdk/models/shared/customattributescopefilterinput.go: {}
   internal/sdk/models/shared/customintakefield.go: {}
   internal/sdk/models/shared/customintakefieldpatchinput.go: {}
   internal/sdk/models/shared/customintakefieldtype.go: {}
-  internal/sdk/models/shared/datetimescopefilterinput.go: {}
-  internal/sdk/models/shared/disconnectintegrationoutput.go:
-    id: e580bf2279a5
-    pristine_git_object: e383771108e62df88c7f59b6af773db8d77505e0
   internal/sdk/models/shared/domainaccountlistoutput.go: {}
+  internal/sdk/models/shared/eligibilityclientmessageinput.go: {}
+  internal/sdk/models/shared/eligibilitycondition.go: {}
   internal/sdk/models/shared/entitlementapprovalworkflowbinding.go: {}
-  internal/sdk/models/shared/entitlementappstorecataloglistoutput.go: {}
-  internal/sdk/models/shared/entitlementappstorecatalogoutput.go: {}
   internal/sdk/models/shared/entitlementappstoresettings.go: {}
   internal/sdk/models/shared/entitlementappstoresettingspatchinput.go: {}
   internal/sdk/models/shared/entitlementcreateinput.go: {}
@@ -549,26 +464,14 @@ trackedFiles:
   internal/sdk/models/shared/entitlementlistoutput.go: {}
   internal/sdk/models/shared/entitlementoutput.go: {}
   internal/sdk/models/shared/entitlementprovisioningworkflowbinding.go: {}
-  internal/sdk/models/shared/entitlementref.go: {}
   internal/sdk/models/shared/entitlementrefinput.go: {}
   internal/sdk/models/shared/entitlementtimebasedaccessoverridepatchinput.go: {}
   internal/sdk/models/shared/entitlementupdateinput.go: {}
-  internal/sdk/models/shared/entitlementv1input.go: {}
   internal/sdk/models/shared/errortype.go: {}
-  internal/sdk/models/shared/evidencerequiredby.go: {}
-  internal/sdk/models/shared/filterdatatype.go: {}
-  internal/sdk/models/shared/filteroperator.go: {}
-  internal/sdk/models/shared/filteroption.go: {}
-  internal/sdk/models/shared/filtervalue.go: {}
   internal/sdk/models/shared/group.go:
     id: 941f75eafff0
     pristine_git_object: 7fbdc7a26f3cd2c84910cb579bfce76db22da3ba
   internal/sdk/models/shared/grouplistoutput.go: {}
-  internal/sdk/models/shared/groupmemberlistoutput.go: {}
-  internal/sdk/models/shared/identityevent.go:
-    id: eb9ea3c5af12
-    pristine_git_object: 364bc5c447943de8d8452fbc162ba89ffa9ff8bc
-  internal/sdk/models/shared/identityeventlistoutput.go: {}
   internal/sdk/models/shared/inlinewebhook.go:
     id: 1efd0f413df4
     pristine_git_object: 755bd80d34ade14cd0da21b1cd8fecbbbde30bb9
@@ -577,14 +480,12 @@ trackedFiles:
   internal/sdk/models/shared/integrationcataloglistoutput.go: {}
   internal/sdk/models/shared/integrationcatalogoutput.go: {}
   internal/sdk/models/shared/integrationconnectionschemaoutput.go: {}
-  internal/sdk/models/shared/knowledgecontextoutput.go: {}
-  internal/sdk/models/shared/knowledgeproductscope.go: {}
-  internal/sdk/models/shared/listknowledgecontextoutput.go: {}
   internal/sdk/models/shared/operationenvelope.go: {}
   internal/sdk/models/shared/operationerror.go: {}
   internal/sdk/models/shared/operationoutput.go: {}
   internal/sdk/models/shared/outputparameterschema.go: {}
-  internal/sdk/models/shared/performtaskactioninput.go: {}
+  internal/sdk/models/shared/ownerreferenceinput.go: {}
+  internal/sdk/models/shared/ownersinput.go: {}
   internal/sdk/models/shared/preapprovalrule.go: {}
   internal/sdk/models/shared/preapprovalruleinput.go:
     id: dbba198cd025
@@ -593,43 +494,14 @@ trackedFiles:
   internal/sdk/models/shared/preapprovalruleupdateinput.go:
     id: 118590d111f0
     pristine_git_object: 35e3d12f1e4b065d09b78b29b12a5729a315adda
-  internal/sdk/models/shared/reassigntaskinput.go: {}
-  internal/sdk/models/shared/removalerror.go: {}
-  internal/sdk/models/shared/removalitsmticket.go: {}
-  internal/sdk/models/shared/removalmethod.go: {}
-  internal/sdk/models/shared/removalstatus.go: {}
-  internal/sdk/models/shared/scalarscopefilterinput.go: {}
   internal/sdk/models/shared/security.go:
     id: 9098af98367e
     pristine_git_object: 21cdf3447a1ccee37928345efcd480f861d07514
-  internal/sdk/models/shared/subject.go: {}
-  internal/sdk/models/shared/subjectassignee.go: {}
-  internal/sdk/models/shared/subjectentitlement.go: {}
-  internal/sdk/models/shared/subjectevidence.go: {}
-  internal/sdk/models/shared/subjectfiltersresponse.go: {}
-  internal/sdk/models/shared/subjectremoval.go: {}
-  internal/sdk/models/shared/subjecttype.go: {}
-  internal/sdk/models/shared/syncappreviewinput.go: {}
-  internal/sdk/models/shared/task.go: {}
-  internal/sdk/models/shared/taskaction.go: {}
-  internal/sdk/models/shared/taskactiontransition.go: {}
-  internal/sdk/models/shared/taskassignee.go: {}
-  internal/sdk/models/shared/taskassigneetype.go: {}
-  internal/sdk/models/shared/taskcomment.go: {}
-  internal/sdk/models/shared/tasklistoutput.go: {}
-  internal/sdk/models/shared/timebasedaccess.go: {}
-  internal/sdk/models/shared/timebasedaccessoption.go: {}
-  internal/sdk/models/shared/timebasedaccessoverrideoption.go: {}
-  internal/sdk/models/shared/triggersyncinput.go: {}
   internal/sdk/models/shared/user.go:
     id: 9a5b526115dc
     pristine_git_object: 4ceb64e1c4da8c73dbe974296350fab996deee8d
-  internal/sdk/models/shared/useraccountlistoutput.go: {}
   internal/sdk/models/shared/userlistoutput.go: {}
-  internal/sdk/models/shared/useroffboardinginput.go: {}
-  internal/sdk/models/shared/useroffboardingoutput.go: {}
   internal/sdk/models/shared/userrole.go: {}
-  internal/sdk/models/shared/userroleaddoutput.go: {}
   internal/sdk/models/shared/userrolesoutput.go: {}
   internal/sdk/models/shared/userwithcustomattributes.go:
     id: 26468d8bdf78
@@ -637,12 +509,10 @@ trackedFiles:
   internal/sdk/models/shared/workflow.go: {}
   internal/sdk/models/shared/workflowassociationinput.go: {}
   internal/sdk/models/shared/workflowinput.go: {}
-  internal/sdk/models/shared/workflowlistoutput.go: {}
   internal/sdk/models/shared/workflowstepinput.go: {}
   internal/sdk/models/shared/workflowstepoutput.go: {}
   internal/sdk/models/shared/workflowsteptemplate.go: {}
   internal/sdk/models/shared/workflowsteptemplatelistoutput.go: {}
-  internal/sdk/operations.go: {}
   internal/sdk/optionalnullable/optionalnullable.go:
     id: 4b83aa3f3df3
     pristine_git_object: 0778181a45eeb34d8b86ef855fb74dd99106bb97
@@ -653,7 +523,6 @@ trackedFiles:
   internal/sdk/retry/config.go:
     id: 7ea5fa9128b6
     pristine_git_object: e037358f6d9673f99cf752cd6865f62744f0febf
-  internal/sdk/tasks.go: {}
   internal/sdk/types/bigint.go:
     id: fc530b70337e
     pristine_git_object: fb95704a8b978fd9803cc5c80a8afd47825d4814
@@ -1583,7 +1452,7 @@ examples:
           page_size: 100
       responses:
         "200":
-          application/json: {"access_policies": [{"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "published", "is_enabled": false, "apps": [{"id": "<id>", "is_preapproved": false, "entitlements": [{"id": "<id>"}]}], "access_condition": {}, "is_everyone_condition": true}]}
+          application/json: {"access_policies": [{"name": "<value>", "business_justification": "<value>", "apps": [{"id": "<id>", "is_preapproved": false, "entitlements": [{"id": "<id>"}]}], "access_condition": {}, "id": "<id>", "status": "published", "is_enabled": false, "is_everyone_condition": true}]}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "rate_limited", "code": "<value>"}}
         "500":
@@ -1591,10 +1460,10 @@ examples:
   v1CreateAccessPolicy:
     speakeasy-default-v1-create-access-policy:
       requestBody:
-        application/json: {"name": "Company-wide Slack access", "business_justification": "Everyone at the company uses Slack.", "status": "published", "is_enabled": true, "is_everyone_condition": true, "apps": [{"id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "is_preapproved": true}]}
+        application/json: {"name": "Engineering GitHub access", "business_justification": "Engineers need GitHub to review and ship code.", "status": "published", "is_enabled": true, "access_condition": {"attribute": "identity.team", "equals": "Engineering"}, "is_everyone_condition": false, "apps": [{"id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "is_preapproved": false}], "owners": {"users": [{"id": "3c4d5e6f-7081-9012-cdef-123456789012"}], "groups": [{"id": "4d5e6f70-8192-0123-def1-234567890123"}]}}
       responses:
         "201":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "published", "is_enabled": true, "apps": [], "is_everyone_condition": false}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "published", "is_enabled": true, "is_everyone_condition": false}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "runtime", "code": "<value>"}}
         "500":
@@ -1606,7 +1475,7 @@ examples:
           access_policy_id: "<id>"
       responses:
         "200":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "draft", "is_enabled": true, "apps": [], "is_everyone_condition": true}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "draft", "is_enabled": true, "is_everyone_condition": true}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":
@@ -1630,7 +1499,7 @@ examples:
         application/json: {"name": "Company-wide Slack access", "business_justification": "Everyone at the company uses Slack.", "status": "published", "is_enabled": true, "is_everyone_condition": true, "apps": [{"id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "is_preapproved": true}]}
       responses:
         "200":
-          application/json: {"name": "<value>", "business_justification": "<value>", "id": "<id>", "status": "published", "is_enabled": true, "apps": [], "is_everyone_condition": true}
+          application/json: {"name": "<value>", "business_justification": "<value>", "apps": [], "id": "<id>", "status": "published", "is_enabled": true, "is_everyone_condition": true}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
         "500":
@@ -1840,6 +1709,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"id": "<id>"}
@@ -1852,6 +1722,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"label_override": "My internal tool", "description_override": "Hand-rolled deploy dashboard."}
       responses:
@@ -1866,6 +1737,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "400":
           application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
@@ -1878,6 +1750,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"allow_permission_selection": false, "allow_multiple_permission_selection": false, "time_based_access": {}, "in_app_store": false, "catalog_visibility": "visible"}
@@ -1890,6 +1763,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"in_app_store": true, "catalog_visibility": "visible", "request_instructions": "Pick the role you need and say what it's for.", "allow_permission_selection": true, "allow_multiple_permission_selection": true, "allowed_requester_group_uuids": ["4d5e6f70-8192-0123-def0-234567890123"], "time_based_access": {"options": ["7 days", "30 days"], "default": "7 days"}}
       responses:
@@ -1904,6 +1778,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
         query:
           page_size: 100
       responses:
@@ -1932,6 +1807,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"workflow_id": "<id>"}
@@ -1944,6 +1820,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"workflow_id": "5e6f7081-9203-1234-ef01-345678901234"}
       responses:
@@ -1958,6 +1835,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"workflow_id": "<id>"}
@@ -1970,6 +1848,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"workflow_id": "5e6f7081-9203-1234-ef01-345678901234"}
       responses:
@@ -1984,6 +1863,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"workflow_id": "<id>"}
@@ -1996,6 +1876,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"workflow_id": "5e6f7081-9203-1234-ef01-345678901234"}
       responses:
@@ -2049,7 +1930,7 @@ examples:
         application/json: {"app_id": "1a2b3c4d-5e6f-7890-abcd-ef1234567890", "label": "Editor"}
       responses:
         "201":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "google-workspace-quick-inbox"}
+          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "unique_identifier": "<value>", "source": "google-workspace-quick-inbox"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "not_found", "code": "<value>"}}
         "500":
@@ -2061,7 +1942,7 @@ examples:
           entitlement_uuid: "<id>"
       responses:
         "200":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "microsoft-gcc"}
+          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "unique_identifier": "<value>", "source": "microsoft-gcc"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":
@@ -2075,7 +1956,7 @@ examples:
         application/json: {"label": "Viewer"}
       responses:
         "200":
-          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "source": "jumpcloud"}
+          application/json: {"id": "<id>", "app_id": "<id>", "label": "<value>", "entitlement_type_label": "<value>", "unique_identifier": "<value>", "source": "jumpcloud"}
         "400":
           application/json: {"error": {"detail": "<value>", "type": "authentication", "code": "<value>"}}
         "500":
@@ -2415,6 +2296,7 @@ examples:
         path:
           app_uuid: "<id>"
           pre_approval_rule_id: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"id": "<id>", "app_id": "<id>", "justification": "<value>"}
@@ -2428,6 +2310,7 @@ examples:
         path:
           app_uuid: "<id>"
           pre_approval_rule_id: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {}
       responses:
@@ -2443,6 +2326,7 @@ examples:
         path:
           app_uuid: "<id>"
           pre_approval_rule_id: "<id>"
+          app_id: "<id>"
       responses:
         "400":
           application/json: {"error": {"detail": "<value>", "type": "validation", "code": "<value>"}}
@@ -2453,6 +2337,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
         query:
           page_size: 100
       responses:
@@ -2467,6 +2352,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"justification": "<value>", "condition": "<value>"}
       responses:
@@ -2695,6 +2581,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
   v1RemoveEntitlementFromAppStore:
     speakeasy-default-v1-remove-entitlement-from-app-store:
       parameters:
@@ -2705,6 +2592,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       responses:
         "200":
           application/json: {"admins": []}
@@ -2717,6 +2605,7 @@ examples:
       parameters:
         path:
           app_uuid: "<id>"
+          app_id: "<id>"
       requestBody:
         application/json: {"admins": [{"id": "1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f809", "type": "user"}, {"id": "4d5e6f70-8192-0123-def0-234567890123", "type": "group"}]}
       responses:

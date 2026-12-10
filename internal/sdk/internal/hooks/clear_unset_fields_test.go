@@ -1,18 +1,36 @@
 package hooks
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/teamlumos/terraform-provider-lumos/internal/sdk/internal/config"
 )
 
 // Runs through New() so the test also fails if the hook isn't registered:
 // without it, removing a clearable setting from the config would leave it in
-// place.
+// place. eligibilityBody runs too, for an organization without request
+// eligibility, so it clears the legacy webhook.
 func TestClearUnsetFields(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/entitlements/456":
+			w.Write([]byte(`{"app_id":"app1"}`))
+		case "/v1/apps/app1/appstore-settings":
+			w.Write([]byte(`{"in_app_store":true}`))
+		default:
+			t.Errorf("unexpected lookup %s %s", r.Method, r.URL)
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+	}))
+	defer server.Close()
+
 	tests := []struct {
 		name        string
 		operationID string
@@ -82,11 +100,19 @@ func TestClearUnsetFields(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req, err := http.NewRequest(http.MethodPatch, "https://api.example.com/v1/entitlements/456/appstore-settings", strings.NewReader(tt.body))
+			url := server.URL + "/v1/entitlements/456/appstore-settings"
+			if tt.operationID == "v1PatchAppStoreSettings" {
+				url = server.URL + "/v1/apps/app1/appstore-settings"
+			}
+			req, err := http.NewRequest(http.MethodPatch, url, strings.NewReader(tt.body))
 			if err != nil {
 				t.Fatal(err)
 			}
-			hookCtx := BeforeRequestContext{HookContext: HookContext{OperationID: tt.operationID}}
+			hookCtx := BeforeRequestContext{HookContext: HookContext{
+				Context:          context.Background(),
+				OperationID:      tt.operationID,
+				SDKConfiguration: config.SDKConfiguration{Client: server.Client()},
+			}}
 
 			got, err := New().BeforeRequest(hookCtx, req)
 			if err != nil {

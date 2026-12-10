@@ -4,6 +4,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
@@ -33,6 +35,23 @@ func (r *EntitlementResourceModel) RefreshFromSharedEntitlementOutput(ctx contex
 				}
 			} else {
 				r.AppstoreSettings.AllowedRequesterGroupUuidsOverride = nil
+			}
+			if resp.AppstoreSettings.EligibilityClientMessageOverride == nil {
+				r.AppstoreSettings.EligibilityClientMessageOverride = nil
+			} else {
+				r.AppstoreSettings.EligibilityClientMessageOverride = &tfTypes.EligibilityClientMessageOverrideEligibilityClientMessage{}
+				r.AppstoreSettings.EligibilityClientMessageOverride.ClientMessage = types.StringPointerValue(resp.AppstoreSettings.EligibilityClientMessageOverride.ClientMessage)
+			}
+			if resp.AppstoreSettings.EligibilityConditionOverride == nil {
+				r.AppstoreSettings.EligibilityConditionOverride = nil
+			} else {
+				r.AppstoreSettings.EligibilityConditionOverride = &tfTypes.EligibilityCondition{}
+				if resp.AppstoreSettings.EligibilityConditionOverride.Condition == nil {
+					r.AppstoreSettings.EligibilityConditionOverride.Condition = jsontypes.NewNormalizedNull()
+				} else {
+					conditionResult, _ := json.Marshal(resp.AppstoreSettings.EligibilityConditionOverride.Condition)
+					r.AppstoreSettings.EligibilityConditionOverride.Condition = jsontypes.NewNormalizedValue(string(conditionResult))
+				}
 			}
 			r.AppstoreSettings.RequestValidationWebhookUUID = types.StringPointerValue(resp.AppstoreSettings.RequestValidationWebhookUUID)
 			if resp.AppstoreSettings.TimeBasedAccessOverride == nil {
@@ -65,6 +84,7 @@ func (r *EntitlementResourceModel) RefreshFromSharedEntitlementOutput(ctx contex
 			r.ProvisioningWorkflow.ID = types.StringValue(resp.ProvisioningWorkflow.ID)
 		}
 		r.Source = types.StringValue(string(resp.Source))
+		r.UniqueIdentifier = types.StringValue(resp.UniqueIdentifier)
 	}
 
 	return diags

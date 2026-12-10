@@ -10,17 +10,19 @@ import (
 
 type ListAppEntitlementsRequest struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppID string `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID string `pathParam:"style=simple,explode=false,name=app_id"`
 	// Fields to expand. Supported fields: approval_workflow_override, provisioning_workflow, deprovisioning_workflow, appstore_settings.
 	Expand []string `queryParam:"style=form,explode=true,name=expand"`
-	// Filter by AppStore catalog visibility. When present, only entitlements configured in the AppStore catalog are considered: `true` returns those visible in the catalog, `false` those hidden from it. While the app isn't in the AppStore, all of its entitlements count as hidden. Entitlements that aren't configured in the AppStore catalog at all are excluded either way. Omit this filter to return every entitlement on the app regardless of AppStore configuration. Requires permission to read AppStore item settings.
-	VisibleInAppstore *bool `queryParam:"style=form,explode=true,name=visible_in_appstore"`
-	// Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`.
-	Search *string `queryParam:"style=form,explode=true,name=search"`
 	// Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it.
 	PageToken *string `queryParam:"style=form,explode=true,name=page_token"`
 	// Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected.
 	PageSize *int64 `default:"100" queryParam:"style=form,explode=true,name=page_size"`
+	// Filter by AppStore catalog visibility. When present, only entitlements configured in the AppStore catalog are considered: `true` returns those visible in the catalog, `false` those hidden from it. While the app isn't in the AppStore, all of its entitlements count as hidden. Entitlements that aren't configured in the AppStore catalog at all are excluded either way. Omit this filter to return every entitlement on the app regardless of AppStore configuration. Requires permission to read AppStore item settings.
+	VisibleInAppstore *bool `queryParam:"style=form,explode=true,name=visible_in_appstore"`
+	// Case-insensitive substring match against the entitlement's label. Resend it with each `page_token`.
+	Search *string `queryParam:"style=form,explode=true,name=search"`
+	// Only return entitlements whose `entitlement_type_label` equals this value, for example `Role`.
+	EntitlementTypeLabel *string `queryParam:"style=form,explode=true,name=entitlement_type_label"`
 }
 
 func (l ListAppEntitlementsRequest) MarshalJSON() ([]byte, error) {
@@ -48,6 +50,20 @@ func (l *ListAppEntitlementsRequest) GetExpand() []string {
 	return l.Expand
 }
 
+func (l *ListAppEntitlementsRequest) GetPageToken() *string {
+	if l == nil {
+		return nil
+	}
+	return l.PageToken
+}
+
+func (l *ListAppEntitlementsRequest) GetPageSize() *int64 {
+	if l == nil {
+		return nil
+	}
+	return l.PageSize
+}
+
 func (l *ListAppEntitlementsRequest) GetVisibleInAppstore() *bool {
 	if l == nil {
 		return nil
@@ -62,18 +78,11 @@ func (l *ListAppEntitlementsRequest) GetSearch() *string {
 	return l.Search
 }
 
-func (l *ListAppEntitlementsRequest) GetPageToken() *string {
+func (l *ListAppEntitlementsRequest) GetEntitlementTypeLabel() *string {
 	if l == nil {
 		return nil
 	}
-	return l.PageToken
-}
-
-func (l *ListAppEntitlementsRequest) GetPageSize() *int64 {
-	if l == nil {
-		return nil
-	}
-	return l.PageSize
+	return l.EntitlementTypeLabel
 }
 
 type ListAppEntitlementsResponse struct {

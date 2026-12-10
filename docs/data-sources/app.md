@@ -51,7 +51,8 @@ output "app_in_app_store" {
 - `default_provisioning_workflow` (Attributes) The default provisioning workflow for this app. Returns {id} by default; expand with expand=default_provisioning_workflow for the full workflow object. Omitted entirely if the caller lacks read access to AppStore item workflows. (see [below for nested schema](#nestedatt--default_provisioning_workflow))
 - `description` (String) A description of the app.
 - `description_override` (String) The description set for this app in your organization, exactly as written. `description` shows it when set. Null when the app uses its default description. A custom app has no default description, so on one this is always the description it shows.
-- `disconnected` (Boolean) Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_uuid}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_uuid}`.
+- `disconnected` (Boolean) Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_id}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_id}`.
+- `ignored` (Boolean) Whether an admin has ignored this app, which hides it from app lists in the Lumos UI.
 - `instance_id` (String) The app-instance identifier distinguishing multiple instances of the same app.
 - `label` (String) The display name of the app.
 - `label_override` (String) The display name set for this app in your organization, exactly as written. `label` shows it when set. Null when the app uses its default name. A custom app has no default name, so on one this is always the name it shows.
@@ -82,10 +83,12 @@ Read-Only:
 - `catalog_visibility` (String) Visibility of the app within the catalog. "visible" — shown in browse and search; "search-only" — returned only by search, not in browse; "hidden" — enrolled but not visible to requesters.
 - `custom_intake_fields` (Attributes Set) Custom form questions shown to requesters before they submit an access request. Null means no custom fields are configured. (see [below for nested schema](#nestedatt--appstore_settings--custom_intake_fields))
 - `default_entitlement` (Attributes) The entitlement pre-selected by default when a user opens the request form. Null means no default is set. (see [below for nested schema](#nestedatt--appstore_settings--default_entitlement))
+- `eligibility_client_message` (String) The message shown when `eligibility_condition` rejects a request. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization.
+- `eligibility_condition` (String) Who can request this app. An entitlement uses it unless it overrides it. Present only when request eligibility is enabled for your organization. Parsed as JSON.
 - `in_app_store` (Boolean) Whether this app is listed in the AppStore catalog.
 - `redirect_url` (String) If set, requesting this app redirects the user to this URL instead of going through the normal access-request flow. Null means no redirect is configured. Max 2048 characters.
 - `request_instructions` (String) Custom instructions shown to a requester when they open the access-request form. Null means no custom instructions are set.
-- `request_validation_webhook_uuid` (String) UUID of the inline webhook called to validate access requests before approval. Null means no validation webhook is configured.
+- `request_validation_webhook_uuid` (String, Deprecated) Deprecated: use `eligibility_condition`. UUID of the inline webhook called to validate access requests. While request eligibility is enabled for your organization, it's the webhook only when `eligibility_condition` is exactly that webhook accepting the request, and otherwise null.
 - `time_based_access` (Attributes) Time-based access configuration for this app. (see [below for nested schema](#nestedatt--appstore_settings--time_based_access))
 
 <a id="nestedatt--appstore_settings--custom_intake_fields"></a>

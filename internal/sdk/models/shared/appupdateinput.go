@@ -2,7 +2,51 @@
 
 package shared
 
-// AppUpdateInput - Body of `PATCH /v1/apps/{app_uuid}`: update metadata overrides and/or rotate credentials.
+import (
+	"encoding/json"
+	"fmt"
+)
+
+// AppUpdateInputStatus - The app's lifecycle status. Omit it to keep the current status. `null` returns 400. The Lumos Native Identities app always stays `approved`, so any other value for it returns 409.
+type AppUpdateInputStatus string
+
+const (
+	AppUpdateInputStatusDiscovered  AppUpdateInputStatus = "discovered"
+	AppUpdateInputStatusInReview    AppUpdateInputStatus = "in-review"
+	AppUpdateInputStatusNeedsReview AppUpdateInputStatus = "needs-review"
+	AppUpdateInputStatusApproved    AppUpdateInputStatus = "approved"
+	AppUpdateInputStatusBlocklisted AppUpdateInputStatus = "blocklisted"
+	AppUpdateInputStatusDeprecated  AppUpdateInputStatus = "deprecated"
+)
+
+func (e AppUpdateInputStatus) ToPointer() *AppUpdateInputStatus {
+	return &e
+}
+func (e *AppUpdateInputStatus) UnmarshalJSON(data []byte) error {
+	var v string
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	switch v {
+	case "discovered":
+		fallthrough
+	case "in-review":
+		fallthrough
+	case "needs-review":
+		fallthrough
+	case "approved":
+		fallthrough
+	case "blocklisted":
+		fallthrough
+	case "deprecated":
+		*e = AppUpdateInputStatus(v)
+		return nil
+	default:
+		return fmt.Errorf("invalid value for AppUpdateInputStatus: %v", v)
+	}
+}
+
+// AppUpdateInput - Body of `PATCH /v1/apps/{app_id}`: update metadata overrides and/or rotate credentials.
 //
 // Metadata fields are merge-patched; `auth`, `settings` and `version` are replaced as one
 // group. The router checks that group against the app, since only it knows whether the
@@ -30,6 +74,8 @@ type AppUpdateInput struct {
 	RequestInstructions *string `json:"request_instructions,omitzero"`
 	// Message sent to the requester when their access request is approved. Omitted or set to `null`, the message is removed.
 	PostApprovalMessage *string `json:"post_approval_message,omitzero"`
+	// The app's lifecycle status. Omit it to keep the current status. `null` returns 400. The Lumos Native Identities app always stays `approved`, so any other value for it returns 409.
+	Status *AppUpdateInputStatus `json:"status,omitzero"`
 }
 
 func (a *AppUpdateInput) GetAppClassID() *string {
@@ -107,4 +153,11 @@ func (a *AppUpdateInput) GetPostApprovalMessage() *string {
 		return nil
 	}
 	return a.PostApprovalMessage
+}
+
+func (a *AppUpdateInput) GetStatus() *AppUpdateInputStatus {
+	if a == nil {
+		return nil
+	}
+	return a.Status
 }

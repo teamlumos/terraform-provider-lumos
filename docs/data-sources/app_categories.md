@@ -33,4 +33,4 @@ output "category_labels" {
 
 Read-Only:
 
-- `label` (String) The category name. This is the exact string the `category` field reports on `GET /v1/apps` and `GET /v1/apps/{app_uuid}`.
+- `label` (String) The category name. This is the exact string the `category` field reports on `GET /v1/apps` and `GET /v1/apps/{app_id}`.

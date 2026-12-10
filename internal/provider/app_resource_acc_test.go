@@ -21,6 +21,15 @@ data "lumos_current_user" "me" {}
 `
 const testAccAdmins = `admins = [{ id = data.lumos_current_user.me.id, type = "user" }]`
 
+// testAccEligibilityCondition sets attr to a request eligibility condition on
+// a group no one is in. The API doesn't check that the group exists.
+func testAccEligibilityCondition(attr string) string {
+	return attr + ` = jsonencode({
+    attribute    = { label = "Groups", value = "identity.groups[*].external_id" }
+    contains_any = [{ label = "tf-acc", value = "tf-acc-group" }]
+  })`
+}
+
 func testAccCustomApp(name, label, description string) string {
 	return fmt.Sprintf(`
 resource "lumos_app" %q {
@@ -97,7 +106,8 @@ resource "lumos_app" "test" {
 // test creates. The app stays unlisted, so its admin can be removed again;
 // TestAccAppStoreListing covers listing. LUMOS_TEST_TBA_LABEL (one of the
 // domain's time-based access labels) and GROUP_ID add those settings when
-// set. The first app's default
+// set. The eligibility condition and client message need request eligibility
+// enabled for the test's organization. The first app's default
 // entitlement is one the test creates. Removing it from the config clears it
 // before the post-test destroy deletes the entitlement and the app.
 func TestAccAppStoreSettings(t *testing.T) {
@@ -114,7 +124,7 @@ resource "lumos_entitlement" "default" {
 `, prefix+"-default")
 	// full sets every optional setting the test can: the token's user as
 	// admin, an intake field, request instructions, redirect URL, default
-	// entitlement and, when their variables are set, requester groups and
+	// entitlement, an eligibility condition and client message and, when their variables are set, requester groups and
 	// time-based access. Without it, the config sets only the required
 	// switches.
 	settings := func(appRef, visibility string, full bool) string {
@@ -131,6 +141,8 @@ resource "lumos_entitlement" "default" {
 				`request_instructions = "Set by an acceptance test."`,
 				`redirect_url = "https://example.com/tf-acc"`,
 				"default_entitlement = {\n    id = lumos_entitlement.default.id\n  }",
+				testAccEligibilityCondition("eligibility_condition"),
+				`eligibility_client_message = "Set by an acceptance test."`,
 			)
 			if tbaLabel != "" {
 				extra = append(extra, fmt.Sprintf("time_based_access = {\n    options = [%q]\n    default = %[1]q\n  }", tbaLabel))
@@ -162,6 +174,9 @@ resource "lumos_app_appstore_settings" "test" {
 				resource.TestCheckResourceAttr("lumos_app_appstore_settings.test", "redirect_url", "https://example.com/tf-acc"),
 				resource.TestCheckResourceAttr("lumos_app_appstore_settings.test", "admins.#", "1"),
 				resource.TestCheckResourceAttrPair("lumos_app_appstore_settings.test", "admins.0.id", "data.lumos_current_user.me", "id"),
+				resource.TestCheckResourceAttrSet("lumos_app_appstore_settings.test", "eligibility_condition"),
+				resource.TestCheckResourceAttr("lumos_app_appstore_settings.test", "eligibility_client_message", "Set by an acceptance test."),
+				resource.TestCheckNoResourceAttr("lumos_app_appstore_settings.test", "request_validation_webhook_uuid"),
 			),
 		},
 		{
@@ -189,6 +204,8 @@ resource "lumos_app_appstore_settings" "test" {
 		resource.TestCheckNoResourceAttr("lumos_app_appstore_settings.test", "redirect_url"),
 		resource.TestCheckNoResourceAttr("lumos_app_appstore_settings.test", "default_entitlement.id"),
 		resource.TestCheckResourceAttr("lumos_app_appstore_settings.test", "admins.#", "0"),
+		resource.TestCheckNoResourceAttr("lumos_app_appstore_settings.test", "eligibility_condition"),
+		resource.TestCheckNoResourceAttr("lumos_app_appstore_settings.test", "eligibility_client_message"),
 	}
 	steps = append(steps, resource.TestStep{
 		Config: providerConfig() + apps + settings("lumos_app.first", "search-only", false),
@@ -196,7 +213,8 @@ resource "lumos_app_appstore_settings" "test" {
 			PreApply: []plancheck.PlanCheck{
 				expectOnlyAttributesChange("lumos_app_appstore_settings.test",
 					"custom_intake_fields", "allowed_requester_group_uuids", "time_based_access",
-					"request_instructions", "redirect_url", "default_entitlement", "admins"),
+					"request_instructions", "redirect_url", "default_entitlement", "admins",
+					"eligibility_condition", "eligibility_client_message"),
 			},
 		},
 		Check: resource.ComposeAggregateTestCheckFunc(clearedChecks...),

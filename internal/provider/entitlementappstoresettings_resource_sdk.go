@@ -4,6 +4,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	tfTypes "github.com/teamlumos/terraform-provider-lumos/internal/provider/types"
@@ -22,6 +24,23 @@ func (r *EntitlementAppstoreSettingsResourceModel) RefreshFromSharedEntitlementA
 			}
 		} else {
 			r.AllowedRequesterGroupUuidsOverride = nil
+		}
+		if resp.EligibilityClientMessageOverride == nil {
+			r.EligibilityClientMessageOverride = nil
+		} else {
+			r.EligibilityClientMessageOverride = &tfTypes.EligibilityClientMessageOverrideEligibilityClientMessage{}
+			r.EligibilityClientMessageOverride.ClientMessage = types.StringPointerValue(resp.EligibilityClientMessageOverride.ClientMessage)
+		}
+		if resp.EligibilityConditionOverride == nil {
+			r.EligibilityConditionOverride = nil
+		} else {
+			r.EligibilityConditionOverride = &tfTypes.EligibilityCondition{}
+			if resp.EligibilityConditionOverride.Condition == nil {
+				r.EligibilityConditionOverride.Condition = jsontypes.NewNormalizedNull()
+			} else {
+				conditionResult, _ := json.Marshal(resp.EligibilityConditionOverride.Condition)
+				r.EligibilityConditionOverride.Condition = jsontypes.NewNormalizedValue(string(conditionResult))
+			}
 		}
 		r.RequestValidationWebhookUUID = types.StringPointerValue(resp.RequestValidationWebhookUUID)
 		if resp.TimeBasedAccessOverride == nil {
@@ -115,11 +134,35 @@ func (r *EntitlementAppstoreSettingsResourceModel) ToSharedEntitlementAppStoreSe
 	} else {
 		requestValidationWebhookUUID = nil
 	}
+	var eligibilityConditionOverride *shared.EligibilityConditionInput
+	if r.EligibilityConditionOverride != nil {
+		var condition interface{}
+		if !r.EligibilityConditionOverride.Condition.IsUnknown() && !r.EligibilityConditionOverride.Condition.IsNull() {
+			_ = json.Unmarshal([]byte(r.EligibilityConditionOverride.Condition.ValueString()), &condition)
+		}
+		eligibilityConditionOverride = &shared.EligibilityConditionInput{
+			Condition: condition,
+		}
+	}
+	var eligibilityClientMessageOverride *shared.EligibilityClientMessageInput
+	if r.EligibilityClientMessageOverride != nil {
+		clientMessage := new(string)
+		if !r.EligibilityClientMessageOverride.ClientMessage.IsUnknown() && !r.EligibilityClientMessageOverride.ClientMessage.IsNull() {
+			*clientMessage = r.EligibilityClientMessageOverride.ClientMessage.ValueString()
+		} else {
+			clientMessage = nil
+		}
+		eligibilityClientMessageOverride = &shared.EligibilityClientMessageInput{
+			ClientMessage: clientMessage,
+		}
+	}
 	out := shared.EntitlementAppStoreSettingsPatchInput{
 		VisibleInAppstore:                  visibleInAppstore,
 		AllowedRequesterGroupUuidsOverride: allowedRequesterGroupUuidsOverride,
 		TimeBasedAccessOverride:            timeBasedAccessOverride,
 		RequestValidationWebhookUUID:       requestValidationWebhookUUID,
+		EligibilityConditionOverride:       eligibilityConditionOverride,
+		EligibilityClientMessageOverride:   eligibilityClientMessageOverride,
 	}
 
 	return &out, diags

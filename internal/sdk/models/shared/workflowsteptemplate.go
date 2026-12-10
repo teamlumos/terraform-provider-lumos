@@ -14,7 +14,7 @@ type WorkflowStepTemplate struct {
 	InputSchema map[string]InputParameterSchema `json:"input_schema"`
 	// A human-readable name for this step.
 	Name *string `json:"name,omitzero"`
-	// The outputs this step produces, keyed by namespaced reference (for example 'createApp.id'). Downstream steps can reference these outputs. Absent for steps that have no outputs.
+	// The outputs this step produces, by key (for example 'createApp.id'). Downstream steps reference an output as 'steps.' followed by its key. Absent for steps that have no outputs.
 	OutputSchema map[string]OutputParameterSchema `json:"output_schema,omitzero"`
 }
 

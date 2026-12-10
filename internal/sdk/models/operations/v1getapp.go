@@ -10,7 +10,7 @@ import (
 
 type V1GetAppRequest struct {
 	// The app's ID, which `GET /v1/apps` returns as `id`.
-	AppUUID string `pathParam:"style=simple,explode=false,name=app_uuid"`
+	AppID string `pathParam:"style=simple,explode=false,name=app_id"`
 	// Fields to expand. Supported fields: admins, approval_workflow, default_provisioning_workflow, default_deprovisioning_workflow, custom_attributes, appstore_settings.
 	Expand []string `queryParam:"style=form,explode=true,name=expand"`
 }
@@ -26,11 +26,11 @@ func (v *V1GetAppRequest) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (v *V1GetAppRequest) GetAppUUID() string {
+func (v *V1GetAppRequest) GetAppID() string {
 	if v == nil {
 		return ""
 	}
-	return v.AppUUID
+	return v.AppID
 }
 
 func (v *V1GetAppRequest) GetExpand() []string {

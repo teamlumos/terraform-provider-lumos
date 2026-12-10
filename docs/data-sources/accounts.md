@@ -71,7 +71,7 @@ Read-Only:
 - `app_class_id` (String) The catalog identifier of the underlying app (e.g. "github.com"). Custom apps return "custom".
 - `category` (String) The category this app belongs to.
 - `description` (String) A description of the app.
-- `disconnected` (Boolean) Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_uuid}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_uuid}`.
+- `disconnected` (Boolean) Whether this app has been disconnected (its stored credentials removed via `POST /v1/apps/{app_id}:disconnect`). A disconnected app is excluded from `GET /v1/apps?disconnected=false`; reconnect it by sending credentials to `PATCH /v1/apps/{app_id}`.
 - `id` (String) The unique identifier of the app.
 - `instance_id` (String) The app-instance identifier distinguishing multiple instances of the same app.
 - `label` (String) The display name of the app.

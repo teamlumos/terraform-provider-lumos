@@ -48,7 +48,7 @@ Read-Only:
 
 - `input_schema` (Attributes Map) The input schema for the step, describing available inputs. (see [below for nested schema](#nestedatt--workflow_steps--input_schema))
 - `name` (String) A human-readable name for this step.
-- `output_schema` (Attributes Map) The outputs this step produces, keyed by namespaced reference (for example 'createApp.id'). Downstream steps can reference these outputs. Absent for steps that have no outputs. (see [below for nested schema](#nestedatt--workflow_steps--output_schema))
+- `output_schema` (Attributes Map) The outputs this step produces, by key (for example 'createApp.id'). Downstream steps reference an output as 'steps.' followed by its key. Absent for steps that have no outputs. (see [below for nested schema](#nestedatt--workflow_steps--output_schema))
 - `step` (String) Identifier (catalogue slug) for the step.
 
 <a id="nestedatt--workflow_steps--input_schema"></a>
@@ -74,6 +74,6 @@ Read-Only:
 
 Read-Only:
 
-- `key` (String) The namespaced reference to this output, for example 'createApp.id'. A downstream step's inputs can use this reference.
+- `key` (String) The output's key, for example 'createApp.id'. A downstream step's inputs reference it as 'steps.' followed by the key, for example 'steps.createApp.id'.
 - `label` (String) A human-readable label for the output.
 - `type` (String) The type of the output value.
