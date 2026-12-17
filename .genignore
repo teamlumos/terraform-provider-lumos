@@ -73,3 +73,5 @@ internal/sdk/internal/hooks/approval_chain_kept_test.go
 internal/provider/app_credentials.go
 internal/planmodifiers/utils/reconnect_test.go
 examples/provider/provider.tf
+examples/actions/lumos_entitlement_import/
+examples/actions/lumos_app_import/

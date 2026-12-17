@@ -31,8 +31,6 @@ trackedFiles:
   USAGE.md:
     id: 3aed33ce6e6f
     pristine_git_object: 8e707bb129af1da185ba30b4c289b0160819c437
-  examples/actions/lumos_app_import/action.tf: {}
-  examples/actions/lumos_entitlement_import/action.tf: {}
   examples/data-sources/lumos_current_user/data-source.tf: {}
   examples/data-sources/lumos_users/data-source.tf: {}
   go.mod:
