@@ -8,13 +8,13 @@ import (
 
 type AppResponse struct {
 	AppClassID                    types.String                              `tfsdk:"app_class_id"`
-	ApprovalWorkflow              *EntitlementRefInput                      `tfsdk:"approval_workflow"`
+	ApprovalWorkflow              *ApprovalWorkflowWorkflowRef              `tfsdk:"approval_workflow"`
 	AppstoreSettings              *AppstoreSettingsAppStoreSettingsResponse `tfsdk:"appstore_settings"`
 	Category                      types.String                              `tfsdk:"category"`
 	CategoryOverride              types.String                              `tfsdk:"category_override"`
 	CustomAttributes              map[string]CustomAttribute                `tfsdk:"custom_attributes"`
-	DefaultDeprovisioningWorkflow *EntitlementRefInput                      `tfsdk:"default_deprovisioning_workflow"`
-	DefaultProvisioningWorkflow   *EntitlementRefInput                      `tfsdk:"default_provisioning_workflow"`
+	DefaultDeprovisioningWorkflow *ApprovalWorkflowWorkflowRef              `tfsdk:"default_deprovisioning_workflow"`
+	DefaultProvisioningWorkflow   *ApprovalWorkflowWorkflowRef              `tfsdk:"default_provisioning_workflow"`
 	Description                   types.String                              `tfsdk:"description"`
 	DescriptionOverride           types.String                              `tfsdk:"description_override"`
 	Disconnected                  types.Bool                                `tfsdk:"disconnected"`

@@ -30,16 +30,16 @@ type EntitlementDataSource struct {
 // EntitlementDataSourceModel describes the data model.
 type EntitlementDataSourceModel struct {
 	AppID                         types.String                                         `tfsdk:"app_id"`
-	ApprovalWorkflowOverride      *tfTypes.EntitlementRefInput                         `tfsdk:"approval_workflow_override"`
+	ApprovalWorkflowOverride      *tfTypes.ApprovalWorkflowWorkflowRef                 `tfsdk:"approval_workflow_override"`
 	AppstoreSettings              *tfTypes.AppstoreSettingsEntitlementAppStoreSettings `tfsdk:"appstore_settings"`
 	CustomApprovalMessageOverride types.String                                         `tfsdk:"custom_approval_message_override"`
-	DeprovisioningWorkflow        *tfTypes.EntitlementRefInput                         `tfsdk:"deprovisioning_workflow"`
+	DeprovisioningWorkflow        *tfTypes.ApprovalWorkflowWorkflowRef                 `tfsdk:"deprovisioning_workflow"`
 	Description                   types.String                                         `tfsdk:"description"`
 	DescriptionOverride           types.String                                         `tfsdk:"description_override"`
 	EntitlementTypeLabel          types.String                                         `tfsdk:"entitlement_type_label"`
 	ID                            types.String                                         `tfsdk:"id"`
 	Label                         types.String                                         `tfsdk:"label"`
-	ProvisioningWorkflow          *tfTypes.EntitlementRefInput                         `tfsdk:"provisioning_workflow"`
+	ProvisioningWorkflow          *tfTypes.ApprovalWorkflowWorkflowRef                 `tfsdk:"provisioning_workflow"`
 	Source                        types.String                                         `tfsdk:"source"`
 }
 
