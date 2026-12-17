@@ -7,7 +7,7 @@ import (
 )
 
 type AccessPolicyAppInput struct {
-	Entitlements  []EntitlementRefInput `tfsdk:"entitlements"`
-	ID            types.String          `tfsdk:"id"`
-	IsPreapproved types.Bool            `tfsdk:"is_preapproved"`
+	Entitlements  []ApprovalWorkflowWorkflowRef `tfsdk:"entitlements"`
+	ID            types.String                  `tfsdk:"id"`
+	IsPreapproved types.Bool                    `tfsdk:"is_preapproved"`
 }

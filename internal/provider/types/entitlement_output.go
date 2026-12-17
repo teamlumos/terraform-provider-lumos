@@ -8,15 +8,15 @@ import (
 
 type EntitlementOutput struct {
 	AppID                         types.String                                 `tfsdk:"app_id"`
-	ApprovalWorkflowOverride      *EntitlementRefInput                         `tfsdk:"approval_workflow_override"`
+	ApprovalWorkflowOverride      *ApprovalWorkflowWorkflowRef                 `tfsdk:"approval_workflow_override"`
 	AppstoreSettings              *AppstoreSettingsEntitlementAppStoreSettings `tfsdk:"appstore_settings"`
 	CustomApprovalMessageOverride types.String                                 `tfsdk:"custom_approval_message_override"`
-	DeprovisioningWorkflow        *EntitlementRefInput                         `tfsdk:"deprovisioning_workflow"`
+	DeprovisioningWorkflow        *ApprovalWorkflowWorkflowRef                 `tfsdk:"deprovisioning_workflow"`
 	Description                   types.String                                 `tfsdk:"description"`
 	DescriptionOverride           types.String                                 `tfsdk:"description_override"`
 	EntitlementTypeLabel          types.String                                 `tfsdk:"entitlement_type_label"`
 	ID                            types.String                                 `tfsdk:"id"`
 	Label                         types.String                                 `tfsdk:"label"`
-	ProvisioningWorkflow          *EntitlementRefInput                         `tfsdk:"provisioning_workflow"`
+	ProvisioningWorkflow          *ApprovalWorkflowWorkflowRef                 `tfsdk:"provisioning_workflow"`
 	Source                        types.String                                 `tfsdk:"source"`
 }

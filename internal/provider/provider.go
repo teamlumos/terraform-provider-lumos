@@ -119,7 +119,10 @@ func (p *LumosProvider) Functions(_ context.Context) []func() function.Function 
 }
 
 func (p *LumosProvider) Actions(_ context.Context) []func() action.Action {
-	return []func() action.Action{}
+	return []func() action.Action{
+		NewAppImportAction,
+		NewEntitlementImportAction,
+	}
 }
 
 func (p *LumosProvider) Resources(ctx context.Context) []func() resource.Resource {

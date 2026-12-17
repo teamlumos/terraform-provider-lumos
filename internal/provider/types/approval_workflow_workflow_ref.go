@@ -6,6 +6,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-type EntitlementRefInput struct {
+type ApprovalWorkflowWorkflowRef struct {
 	ID types.String `tfsdk:"id"`
 }

@@ -28,10 +28,10 @@ func (r *AccessPolicyDataSourceModel) RefreshFromSharedAccessPolicyOutput(ctx co
 		for _, appsItem := range resp.Apps {
 			var apps tfTypes.AccessPolicyAppInput
 
-			apps.Entitlements = []tfTypes.EntitlementRefInput{}
+			apps.Entitlements = []tfTypes.ApprovalWorkflowWorkflowRef{}
 
 			for _, entitlementsItem := range appsItem.Entitlements {
-				var entitlements tfTypes.EntitlementRefInput
+				var entitlements tfTypes.ApprovalWorkflowWorkflowRef
 
 				entitlements.ID = types.StringValue(entitlementsItem.ID)
 
