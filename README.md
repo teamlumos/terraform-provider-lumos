@@ -400,6 +400,11 @@ Available configuration:
 * [lumos_user_roles](docs/data-sources/user_roles.md)
 * [lumos_users](docs/data-sources/users.md)
 * [lumos_workflow_steps](docs/data-sources/workflow_steps.md)
+
+### Actions
+
+* [lumos_app_import](docs/actions/app_import.md)
+* [lumos_entitlement_import](docs/actions/entitlement_import.md)
 <!-- End Available Resources and Data Sources [operations] -->
 
 <!-- Start Testing the provider locally [usage] -->
